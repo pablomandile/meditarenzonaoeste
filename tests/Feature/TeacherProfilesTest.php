@@ -182,6 +182,51 @@ class TeacherProfilesTest extends TestCase
             ->assertSessionHasErrors('content.teacher_id');
     }
 
+    public function test_a_text_image_section_can_show_a_teacher_with_its_name_as_heading(): void
+    {
+        $admin = $this->admin();
+        $section = Section::whereHas('page', fn ($q) => $q->where('slug', 'clases-semanales'))->where('key', 'maestro')->firstOrFail();
+        $this->assertSame('text_image', $section->type);
+        $teacher = Teacher::create(['name' => 'Edgardo Lilo', 'description' => 'Maestro de Zona Oeste.', 'photo' => 'teachers/e.jpg']);
+
+        // El formulario ofrece el maestr@ y esconde los tres campos que reemplaza.
+        $this->actingAs($admin)->get("/admin/sections/{$section->id}/edit")->assertInertia(fn (AssertableInertia $page) => $page->where(
+            'fields',
+            fn ($fields) => collect($fields)->firstWhere('key', 'teacher_id')['choices'][0]['name'] === 'Edgardo Lilo'
+                && collect($fields)->whereIn('key', ['heading', 'body', 'image'])->every(fn ($field) => $field['unless'] === 'teacher_id'),
+        ));
+
+        $this->actingAs($admin)->put("/admin/sections/{$section->id}", ['content' => [...$section->content, 'teacher_id' => (string) $teacher->id]])
+            ->assertRedirect()->assertSessionHas('success');
+        $this->assertSame($teacher->id, $section->fresh()->content['teacher_id']);
+        // Lo escrito a mano queda guardado como respaldo.
+        $this->assertSame($section->content['heading'], $section->fresh()->content['heading']);
+
+        $content = $this->publicContent('clases-semanales', $section->id);
+        $this->assertSame('Edgardo Lilo', $content['heading']);
+        $this->assertSame('Maestro de Zona Oeste.', $content['body']);
+        $this->assertSame('teachers/e.jpg', $content['image']);
+
+        // Renombrarlo en la lista lo renombra en la sección.
+        $teacher->update(['name' => 'Gen Edgardo Lilo']);
+        $this->assertSame('Gen Edgardo Lilo', $this->publicContent('clases-semanales', $section->id)['heading']);
+
+        // Borrado de la lista: la sección vuelve a lo suyo.
+        $teacher->delete();
+        $this->assertSame($section->content['heading'], $this->publicContent('clases-semanales', $section->id)['heading']);
+    }
+
+    public function test_a_text_image_section_without_a_teacher_is_unchanged(): void
+    {
+        $section = Section::whereHas('page', fn ($q) => $q->where('slug', 'clases-semanales'))->where('key', 'maestro')->firstOrFail();
+        Teacher::create(['name' => 'Otro', 'description' => 'No tiene que aparecer.']);
+
+        $content = $this->publicContent('clases-semanales', $section->id);
+
+        $this->assertSame($section->content['heading'], $content['heading']);
+        $this->assertSame($section->content['body'], $content['body']);
+    }
+
     public function test_the_seeder_moves_the_bios_and_photos_of_quienes_somos_to_the_list(): void
     {
         Teacher::create(['name' => 'Guenla Jampa', 'description' => 'Ya tenía una.']);

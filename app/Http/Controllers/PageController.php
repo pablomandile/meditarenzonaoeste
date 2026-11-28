@@ -78,8 +78,9 @@ class PageController extends Controller
         $types = $sections->pluck('type');
 
         // Los maestr@s de "Datos recurrentes", para las fichas (su ventanita) y
-        // las secciones "Maestro / persona" que eligen uno. Una sola consulta.
-        $teachers = $types->intersect(['class_info', 'free_classes', 'person'])->isNotEmpty()
+        // las secciones "Maestro / persona" y "Texto con imagen" que eligen uno.
+        // Una sola consulta.
+        $teachers = $types->intersect(['class_info', 'free_classes', 'person', 'text_image'])->isNotEmpty()
             ? Teacher::all()
             : new Collection;
 
@@ -195,15 +196,16 @@ class PageController extends Controller
     }
 
     /**
-     * Una sección "Maestro / persona" con un maestr@ elegido muestra el nombre, la
-     * descripción y la foto de "Datos recurrentes". Si al maestr@ le falta la
-     * descripción o la foto, queda la de la sección; si ya no existe, la sección
-     * entera vuelve a lo suyo.
+     * Una sección "Maestro / persona" o "Texto con imagen" con un maestr@ elegido
+     * muestra el nombre, la descripción y la foto de "Datos recurrentes". El
+     * nombre va en $nameKey: 'name' en la persona, 'heading' en el texto con
+     * imagen. Si al maestr@ le falta la descripción o la foto, queda la de la
+     * sección; si ya no existe, la sección entera vuelve a lo suyo.
      *
      * @param  array<string, mixed>  $content
      * @return array<string, mixed>
      */
-    private static function withTeacher(array $content, Collection $teachers): array
+    private static function withTeacher(array $content, Collection $teachers, string $nameKey = 'name'): array
     {
         $teacher = $teachers->firstWhere('id', $content['teacher_id'] ?? null);
 
@@ -213,7 +215,7 @@ class PageController extends Controller
 
         return [
             ...$content,
-            'name' => $teacher->name,
+            $nameKey => $teacher->name,
             'body' => filled($teacher->description) ? $teacher->description : ($content['body'] ?? null),
             'image' => filled($teacher->photo) ? $teacher->photo : ($content['image'] ?? null),
         ];
@@ -262,6 +264,10 @@ class PageController extends Controller
 
         if ($section->type === 'person') {
             $content = self::withTeacher($content, $teachers);
+        }
+
+        if ($section->type === 'text_image') {
+            $content = self::withTeacher($content, $teachers, 'heading');
         }
 
         // Los maestr@s de la ficha que tienen descripción o foto, por el nombre

@@ -62,9 +62,18 @@ class SectionRegistry
         'text_image' => [
             'label' => 'Texto con imagen',
             'fields' => [
-                ['key' => 'heading', 'type' => 'text', 'label' => 'Título'],
-                ['key' => 'body', 'type' => 'textarea', 'label' => 'Texto'],
-                ['key' => 'image', 'type' => 'image', 'label' => 'Imagen'],
+                // Igual que en "Maestro / persona": elegido un maestr@, el título es
+                // su nombre y el texto y la imagen, su descripción y su foto
+                // (PageController::content). Lo guardado abajo queda de respaldo.
+                [
+                    'key' => 'teacher_id',
+                    'type' => 'teacher',
+                    'label' => 'Maestr@ de Datos recurrentes (opcional)',
+                    'empty' => 'Ninguno (cargar título, texto e imagen acá)',
+                ],
+                ['key' => 'heading', 'type' => 'text', 'label' => 'Título', 'unless' => 'teacher_id'],
+                ['key' => 'body', 'type' => 'textarea', 'label' => 'Texto', 'unless' => 'teacher_id'],
+                ['key' => 'image', 'type' => 'image', 'label' => 'Imagen', 'unless' => 'teacher_id'],
                 ['key' => 'image_side', 'type' => 'select', 'label' => 'Lado de la imagen', 'options' => ['left' => 'Izquierda', 'right' => 'Derecha']],
                 ['key' => 'link_label', 'type' => 'text', 'label' => 'Texto del enlace'],
                 ['key' => 'link_url', 'type' => 'url', 'label' => 'URL del enlace'],

@@ -194,13 +194,13 @@ Para que el cron corra en Hostinger hace falta **una** tarea en hPanel, cada min
   | `hero` | Banner/portada de ancho completo |
   | `page_header` | Encabezado con banda de color (naranja/celeste) |
   | `text_block` | Bloque de texto (con imagen y enlaces opcionales) |
-  | `text_image` | Texto con imagen a un lado |
+  | `text_image` | Texto con imagen a un lado. Puede elegir un maestr@ de Datos recurrentes: el título pasa a ser su nombre y el texto y la imagen, su descripción y su foto (lo escrito a mano queda de respaldo). Es lo que usan los bloques "maestro" de Clases semanales, Cursos y retiros y Eventos especiales |
   | `reviews` | Reseñas (carrusel de a 2, con estrellas) |
   | `card_grid` | Grilla de tarjetas |
   | `bullet_list` | Lista de ítems |
   | `gallery` | Galería de imágenes |
   | `class_info` | Ficha de clase (horario, lugar, precio, CTA, clases del ciclo) |
-  | `person` | Maestro / persona (rol, nombre, cargo, bio, foto, lado) |
+  | `person` | Maestro / persona (rol, nombre, cargo, bio, foto, lado; o un maestr@ de Datos recurrentes) |
   | `figure` | Imagen destacada (título + imagen + pie) |
   | `pricing` | Planes / abonos (tarjetas de precios) |
   | `event_strip` | Eventos destacados en la home |

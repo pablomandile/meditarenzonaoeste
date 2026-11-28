@@ -139,6 +139,7 @@ const groups = computed(() => {
                     v-model="content[field.key]"
                     :label="field.label"
                     :choices="field.choices ?? []"
+                    :empty="field.empty"
                     :hint="hints?.[field.key]"
                     :error="fieldError(field.key)"
                 />
