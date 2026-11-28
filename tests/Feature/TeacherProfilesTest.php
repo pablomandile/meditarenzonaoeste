@@ -168,9 +168,13 @@ class TeacherProfilesTest extends TestCase
         $this->assertSame('Descripción de la lista.', $content['body']);
         $this->assertSame('teachers/d.jpg', $content['image']);
 
-        // Sin foto en la lista, queda la de la sección.
-        $teacher->update(['photo' => null]);
-        $this->assertSame($section->content['image'], $this->publicContent('quienes-somos', $section->id)['image']);
+        // Sin foto ni descripción en la lista, la sección va sin ellas: lo guardado
+        // en la sección es de otra persona y el formulario lo esconde.
+        $teacher->update(['photo' => null, 'description' => null]);
+        $content = $this->publicContent('quienes-somos', $section->id);
+        $this->assertSame('Guenla Dekyong', $content['name']);
+        $this->assertNull($content['image']);
+        $this->assertNull($content['body']);
 
         // Borrado de la lista: la sección vuelve a lo suyo.
         $teacher->delete();
@@ -210,6 +214,13 @@ class TeacherProfilesTest extends TestCase
         // Renombrarlo en la lista lo renombra en la sección.
         $teacher->update(['name' => 'Gen Edgardo Lilo']);
         $this->assertSame('Gen Edgardo Lilo', $this->publicContent('clases-semanales', $section->id)['heading']);
+
+        // Sin descripción en la lista no se cuela la bio escrita en la sección
+        // (pasó: Edgardo aparecía con la de María Florencia Kais).
+        $teacher->update(['description' => null]);
+        $content = $this->publicContent('clases-semanales', $section->id);
+        $this->assertNull($content['body']);
+        $this->assertSame('teachers/e.jpg', $content['image']);
 
         // Borrado de la lista: la sección vuelve a lo suyo.
         $teacher->delete();

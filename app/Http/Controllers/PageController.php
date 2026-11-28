@@ -199,8 +199,14 @@ class PageController extends Controller
      * Una sección "Maestro / persona" o "Texto con imagen" con un maestr@ elegido
      * muestra el nombre, la descripción y la foto de "Datos recurrentes". El
      * nombre va en $nameKey: 'name' en la persona, 'heading' en el texto con
-     * imagen. Si al maestr@ le falta la descripción o la foto, queda la de la
-     * sección; si ya no existe, la sección entera vuelve a lo suyo.
+     * imagen.
+     *
+     * Con un maestr@ elegido, todo sale de la lista: si le falta la descripción o
+     * la foto, la sección va sin ellas. No se completa con lo guardado en la
+     * sección porque el formulario esconde esos campos al elegir un maestr@, y
+     * ese texto viejo (el de otra persona) se publicaba sin que se viera ni se
+     * pudiera borrar desde el panel. Lo guardado sólo vuelve si se desvincula
+     * al maestr@ o se lo borra de la lista.
      *
      * @param  array<string, mixed>  $content
      * @return array<string, mixed>
@@ -216,8 +222,8 @@ class PageController extends Controller
         return [
             ...$content,
             $nameKey => $teacher->name,
-            'body' => filled($teacher->description) ? $teacher->description : ($content['body'] ?? null),
-            'image' => filled($teacher->photo) ? $teacher->photo : ($content['image'] ?? null),
+            'body' => filled($teacher->description) ? $teacher->description : null,
+            'image' => filled($teacher->photo) ? $teacher->photo : null,
         ];
     }
 

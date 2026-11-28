@@ -64,7 +64,8 @@ class SectionRegistry
             'fields' => [
                 // Igual que en "Maestro / persona": elegido un maestr@, el título es
                 // su nombre y el texto y la imagen, su descripción y su foto
-                // (PageController::content). Lo guardado abajo queda de respaldo.
+                // (PageController::withTeacher), aunque estén vacías. Lo guardado
+                // abajo vuelve sólo si se lo desvincula o se lo borra de la lista.
                 [
                     'key' => 'teacher_id',
                     'type' => 'teacher',
@@ -195,9 +196,9 @@ class SectionRegistry
             'fields' => [
                 ['key' => 'role', 'type' => 'text', 'label' => 'Rol (ej. Fundador, Directora)'],
                 // Elegido un maestr@ de "Datos recurrentes", el nombre, la biografía
-                // y la foto salen de ahí (PageController::content) y los tres campos
-                // de abajo se esconden ('unless'). Lo que tengan guardado queda como
-                // respaldo: vuelve a verse si se lo destilda o se lo borra de la lista.
+                // y la foto salen de ahí, aunque estén vacías (PageController::withTeacher),
+                // y los tres campos de abajo se esconden ('unless'). Lo que tengan
+                // guardado vuelve sólo si se lo desvincula o se lo borra de la lista.
                 ['key' => 'teacher_id', 'type' => 'teacher', 'label' => 'Maestr@ de Datos recurrentes'],
                 ['key' => 'name', 'type' => 'text', 'label' => 'Nombre', 'unless' => 'teacher_id'],
                 ['key' => 'subtitle', 'type' => 'text', 'label' => 'Cargo / subtítulo'],
