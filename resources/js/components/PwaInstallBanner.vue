@@ -13,6 +13,12 @@ const logoUrl = computed(() => {
     return path ? `/storage/${path}` : '/icons/icon-192.png?v=1';
 });
 
+// El nombre de Ajustes del sitio: el del sitio completo, porque acá hay lugar.
+const siteName = computed(() => {
+    const s = (page.props.settings ?? {}) as Record<string, any>;
+    return s.site_name || s.app_name || 'Instalá la app';
+});
+
 // --- detección de dispositivo ---
 
 const isIos = computed(() => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.userAgent.includes('Mac') && navigator.maxTouchPoints > 1));
@@ -105,7 +111,7 @@ function dismissForever() {
             <img :src="logoUrl" alt="" class="mt-0.5 h-10 w-10 shrink-0 rounded-xl object-cover" aria-hidden="true" />
 
             <div class="min-w-0 flex-1">
-                <p class="text-sm font-semibold text-gray-900">Meditar en Zona Norte</p>
+                <p class="text-sm font-semibold text-gray-900">{{ siteName }}</p>
 
                 <!-- Chrome / Edge Android -->
                 <template v-if="canInstall && !showIosGuide">

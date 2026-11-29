@@ -56,6 +56,7 @@ const breadcrumbs = [{ title: 'Ajustes del sitio', href: '/admin/settings' }];
 
 const form = useForm<Record<string, any>>({
     site_name: props.settings.site_name ?? '',
+    app_name: props.settings.app_name ?? '',
     phone_display: props.settings.phone_display ?? '',
     phone_link: props.settings.phone_link ?? '',
     whatsapp_url: props.settings.whatsapp_url ?? '',
@@ -166,6 +167,12 @@ const cerrado = computed(() => props.settings.under_construction === '1');
 
 const textFields: { key: string; label: string; placeholder?: string; hint?: string }[] = [
     { key: 'site_name', label: 'Nombre del sitio' },
+    {
+        key: 'app_name',
+        label: 'Nombre de la app',
+        placeholder: 'Meditar ZO',
+        hint: 'El que aparece debajo del ícono al instalarla en el celular. Entran unos 12 caracteres; vacío, usa el nombre del sitio.',
+    },
     { key: 'phone_display', label: 'Teléfono (como se muestra)', placeholder: '341 6 989430' },
     { key: 'phone_link', label: 'Enlace del teléfono', placeholder: 'tel:+543416989430' },
     {
@@ -450,7 +457,7 @@ const textFields: { key: string; label: string; placeholder?: string; hint?: str
                     <div class="grid gap-4 sm:grid-cols-2">
                         <div class="grid gap-2">
                             <Label for="newsletter_from_name">Nombre del remitente</Label>
-                            <Input id="newsletter_from_name" v-model="form.newsletter_from_name" placeholder="Meditar en Zona Norte" />
+                            <Input id="newsletter_from_name" v-model="form.newsletter_from_name" placeholder="Meditar en Zona Oeste" />
                             <p class="text-xs text-muted-foreground">Lo que se lee como remitente en la bandeja de entrada.</p>
                             <p v-if="form.errors.newsletter_from_name" class="text-sm text-red-600">{{ form.errors.newsletter_from_name }}</p>
                         </div>

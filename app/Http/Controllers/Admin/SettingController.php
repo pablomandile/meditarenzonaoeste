@@ -21,6 +21,7 @@ class SettingController extends Controller
 {
     private const TEXT_KEYS = [
         'site_name',
+        'app_name',
         'phone_display',
         'phone_link',
         // whatsapp_url no está acá: se guarda aparte, porque hay que sacarle

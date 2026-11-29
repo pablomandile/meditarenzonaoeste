@@ -19,6 +19,10 @@ class UpdateSettingsRequest extends FormRequest
     {
         return [
             'site_name' => ['nullable', 'string', 'max:255'],
+            // El nombre debajo del ícono de la app instalada. Ahí entran unos 12
+            // caracteres; 30 es el techo para que no se use como un segundo nombre
+            // largo. Vacío = el nombre del sitio. Ver App\Support\SiteMeta::appName().
+            'app_name' => ['nullable', 'string', 'max:30'],
             'phone_display' => ['nullable', 'string', 'max:255'],
             'phone_link' => ['nullable', 'string', 'max:255'],
             'whatsapp_url' => ['nullable', 'string', 'max:500'],

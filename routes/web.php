@@ -107,8 +107,9 @@ require __DIR__.'/auth.php';
 // rewrite de .htaccess pase la petición acá y se sirva el ícono correcto.
 Route::get('/manifest.webmanifest', function () {
     $favicon = rescue(fn () => \App\Models\Setting::favicon(), null, false);
-    $name = rescue(fn () => \App\Models\Setting::get('site_name'), null, false) ?? 'Meditar en Zona Norte';
-    $shortName = mb_strlen($name) <= 12 ? $name : 'Meditar ZN';
+    // Los dos nombres salen de Ajustes del sitio: «Nombre del sitio» y «Nombre de la app».
+    $name = \App\Support\SiteMeta::siteName();
+    $shortName = \App\Support\SiteMeta::appName();
 
     $icons = [];
 

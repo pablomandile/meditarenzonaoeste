@@ -49,6 +49,17 @@ class SiteMeta
     }
 
     /**
+     * El nombre corto de la app instalada: el que aparece debajo del ícono en la
+     * pantalla de inicio (short_name del manifest y apple-mobile-web-app-title).
+     * Ahí entran unos 12 caracteres, así que es un ajuste aparte del nombre del
+     * sitio; si está vacío se usa el nombre del sitio y el celular lo recorta.
+     */
+    public static function appName(): string
+    {
+        return self::text(self::setting('app_name')) ?? self::siteName();
+    }
+
+    /**
      * La imagen de la vista previa: la portada de la página, y si no el logo. Va en
      * URL absoluta porque los crawlers no resuelven rutas relativas.
      *
