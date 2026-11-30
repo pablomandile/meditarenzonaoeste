@@ -21,6 +21,12 @@ const pie = (sitio) => `
 
 await conSesion(async (page) => {
     await ir(page, '/admin/manual');
+
+    // En la página las capturas cargan a medida que se lee (loading="lazy"); para
+    // imprimir hacen falta todas, o salen huecos en blanco.
+    await page.evaluate(() => document.querySelectorAll('img[loading="lazy"]').forEach((img) => (img.loading = 'eager')));
+    await page.waitForFunction(() => [...document.images].every((img) => img.complete && img.naturalWidth > 0));
+
     await page.emulateMedia({ media: 'print' });
 
     // innerHTML y no textContent: ya viene escapado para meterlo en el HTML del pie.

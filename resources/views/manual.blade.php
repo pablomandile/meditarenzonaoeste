@@ -74,7 +74,6 @@
 
         * { box-sizing: border-box; }
 
-        html { scroll-behavior: smooth; }
 
         body {
             margin: 0;
@@ -771,6 +770,28 @@
         celular.addEventListener('change', ajustar);
         indice.addEventListener('click', function (e) {
             if (e.target.closest('a') && celular.matches) indice.open = false;
+        });
+    })();
+
+    // Cada captura la sirve PHP, y el hosting compartido devuelve 500 cuando le
+    // llegan muchos pedidos juntos. Si una falla, se vuelve a pedir un rato después
+    // (hasta 4 veces, cada vez esperando más) en lugar de quedar rota.
+    (function () {
+        function reintentar(img) {
+            var intentos = Number(img.dataset.intentos || 0);
+            if (intentos >= 4) return;
+            img.dataset.intentos = intentos + 1;
+            setTimeout(function () {
+                var url = new URL(img.src);
+                url.searchParams.set('intento', intentos + 1);
+                img.src = url.href;
+            }, 700 * (intentos + 1));
+        }
+
+        document.querySelectorAll('figure img').forEach(function (img) {
+            img.addEventListener('error', function () { reintentar(img); });
+            // La que ya falló antes de que corriera este script.
+            if (img.complete && img.naturalWidth === 0 && img.src) reintentar(img);
         });
     })();
 </script>
