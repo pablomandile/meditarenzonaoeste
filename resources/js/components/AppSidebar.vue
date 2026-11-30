@@ -7,6 +7,7 @@ import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader, SidebarMenu, Sid
 import { type NavItem } from '@/types';
 import { Link } from '@inertiajs/vue3';
 import {
+    BookOpen,
     CalendarDays,
     CalendarRange,
     Database,
@@ -81,6 +82,12 @@ const helpNavItems: NavItem[] = [
         title: 'Tutoriales',
         href: '/admin/tutorials',
         icon: GraduationCap,
+    },
+    {
+        title: 'Manual',
+        href: '/admin/manual',
+        icon: BookOpen,
+        external: true,
     },
 ];
 

@@ -14,6 +14,8 @@ export interface NavItem {
     href: string;
     icon?: LucideIcon;
     isActive?: boolean;
+    /** Una página que no es de Inertia (ej. el manual): se abre en otra pestaña con un enlace común. */
+    external?: boolean;
 }
 
 export interface SharedData {

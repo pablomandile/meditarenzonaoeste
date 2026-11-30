@@ -4,6 +4,7 @@ use App\Http\Controllers\Admin\CalendarController;
 use App\Http\Controllers\Admin\EventController;
 use App\Http\Controllers\Admin\FaqController;
 use App\Http\Controllers\Admin\GalleryController;
+use App\Http\Controllers\Admin\ManualController;
 use App\Http\Controllers\Admin\MediaController;
 use App\Http\Controllers\Admin\NewsletterController;
 use App\Http\Controllers\Admin\PageController as AdminPageController;
@@ -63,6 +64,14 @@ Route::prefix('admin')->name('admin.')->middleware(['auth'])->group(function () 
     Route::put('tutorials/{tutorial}', [TutorialController::class, 'update'])->name('tutorials.update');
     Route::delete('tutorials/{tutorial}', [TutorialController::class, 'destroy'])->name('tutorials.destroy');
     Route::patch('tutorials/{tutorial}/move', [TutorialController::class, 'move'])->name('tutorials.move');
+
+    // El manual es una página Blade suelta (no Inertia): se abre en otra pestaña
+    // y Playwright la imprime tal cual a PDF (ver scripts/manual).
+    Route::get('manual', [ManualController::class, 'show'])->name('manual.show');
+    Route::get('manual/pdf', [ManualController::class, 'pdf'])->name('manual.pdf');
+    Route::get('manual/capturas/{file}', [ManualController::class, 'capture'])
+        ->where('file', ManualController::CAPTURE_PATTERN)
+        ->name('manual.capture');
 
     Route::get('newsletters', [NewsletterController::class, 'index'])->name('newsletters.index');
     Route::post('newsletters', [NewsletterController::class, 'store'])->name('newsletters.store');
