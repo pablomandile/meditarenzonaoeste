@@ -179,6 +179,45 @@ class EventLandingTest extends TestCase
                 ->where('sections.5.content.kicker', 'La maestra'));
     }
 
+    public function test_the_landing_place_follows_the_event_location_unless_changed_by_hand(): void
+    {
+        $event = $this->createInternalEvent();
+        $hero = $event->landing->sections()->where('type', 'landing_hero')->firstOrFail();
+        $booking = $event->landing->sections()->where('type', 'landing_booking')->firstOrFail();
+
+        $this->assertSame('Av. Siempreviva 742, Olivos', $hero->content['place']);
+        $this->assertSame('Av. Siempreviva 742, Olivos', $booking->content['address']);
+
+        // En la reserva se eligió otro lugar a mano: ése no se pisa.
+        $booking->update(['content' => [...$booking->content, 'address' => 'Alsina 298, San Isidro']]);
+
+        $this->actingAs($this->admin())
+            ->post("/admin/events/{$event->id}", [
+                '_method' => 'put',
+                'title' => $event->title,
+                'location' => 'Int. Witcomb 2623, Villa Ballester',
+                'link_type' => 'internal',
+                'visible' => true,
+            ])
+            ->assertRedirect();
+
+        $this->assertSame('Int. Witcomb 2623, Villa Ballester', $hero->fresh()->content['place']);
+        $this->assertSame('Alsina 298, San Isidro', $booking->fresh()->content['address']);
+    }
+
+    public function test_an_empty_landing_place_starts_with_the_event_location_in_the_form(): void
+    {
+        $event = $this->createInternalEvent();
+        $hero = $event->landing->sections()->where('type', 'landing_hero')->firstOrFail();
+        $hero->update(['content' => [...$hero->content, 'place' => null]]);
+
+        $this->actingAs($this->admin())->get("/admin/sections/{$hero->id}/edit")
+            ->assertInertia(fn (AssertableInertia $page) => $page
+                ->where('section.content.place', 'Av. Siempreviva 742, Olivos')
+                ->has('pools.venues')
+                ->where('fields', fn ($fields) => collect($fields)->firstWhere('key', 'place')['type'] === 'suggest'));
+    }
+
     public function test_a_hidden_or_external_event_does_not_publish_its_landing(): void
     {
         $event = $this->createInternalEvent();

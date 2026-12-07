@@ -71,8 +71,14 @@ class EventController extends Controller
             ImageStorage::delete($event->image_path);
         }
 
+        $previousLocation = filled($event->location) ? $event->location : null;
         $event->update(self::withoutLinkFields($data));
         $created = self::syncLink($event, $data);
+
+        // La landing que ya existía sigue el lugar nuevo (la recién creada ya lo trae).
+        if (! $created) {
+            EventLanding::syncLocation($event, $previousLocation);
+        }
 
         return $created
             ? redirect()->route('admin.pages.show', $event->landing)->with('success', 'Evento guardado. Se creó su landing: editá las secciones.')

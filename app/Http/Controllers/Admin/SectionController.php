@@ -9,6 +9,7 @@ use App\Models\Price;
 use App\Models\Section;
 use App\Models\Teacher;
 use App\Models\Venue;
+use App\Support\EventLanding;
 use App\Support\ImageStorage;
 use App\Support\Occurrences;
 use App\Support\SectionImages;
@@ -29,6 +30,17 @@ class SectionController extends Controller
             return redirect()->route('admin.pages.show', $section->page);
         }
 
+        $content = $section->content ?? [];
+
+        // En la landing de un evento, el lugar vacío del banner o de la reserva
+        // aparece ya elegido con el del evento: guardar lo deja así.
+        $locationKey = EventLanding::LOCATION_FIELDS[$section->type] ?? null;
+        $eventLocation = $locationKey ? $section->page->event?->location : null;
+
+        if ($locationKey && filled($eventLocation) && blank($content[$locationKey] ?? null)) {
+            $content[$locationKey] = $eventLocation;
+        }
+
         $props = [
             'section' => [
                 'id' => $section->id,
@@ -36,7 +48,7 @@ class SectionController extends Controller
                 'type_label' => SectionRegistry::label($section->type),
                 'key' => $section->key,
                 'visible' => $section->visible,
-                'content' => $section->content ?? [],
+                'content' => $content,
             ],
             'fields' => self::formFields($section->type),
             'page' => [

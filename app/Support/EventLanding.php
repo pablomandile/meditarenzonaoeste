@@ -24,6 +24,39 @@ class EventLanding
     private const IMAGES = 'landing-evento';
 
     /**
+     * Los campos de la landing que muestran el lugar del evento, por tipo de
+     * sección. Arrancan con el lugar del evento (prefill), lo siguen cuando se lo
+     * cambia en el evento (syncLocation) y el formulario los ofrece ya elegidos
+     * si están vacíos (Admin\SectionController::edit).
+     */
+    public const LOCATION_FIELDS = ['landing_hero' => 'place', 'landing_booking' => 'address'];
+
+    /**
+     * El evento cambió de lugar: la landing lo sigue en los campos que todavía
+     * tenían el lugar anterior o estaban vacíos. Si en la landing se eligió otro
+     * a mano, se respeta.
+     */
+    public static function syncLocation(Event $event, ?string $previous): void
+    {
+        $landing = $event->landing()->first();
+        $location = filled($event->location) ? $event->location : null;
+
+        if (! $landing || $location === $previous) {
+            return;
+        }
+
+        foreach ($landing->sections()->whereIn('type', array_keys(self::LOCATION_FIELDS))->get() as $section) {
+            $key = self::LOCATION_FIELDS[$section->type];
+            $content = $section->content ?? [];
+            $current = $content[$key] ?? null;
+
+            if (blank($current) || $current === $previous) {
+                $section->update(['content' => [...$content, $key => $location]]);
+            }
+        }
+    }
+
+    /**
      * La plantilla. Si todavía no existe (un deploy sin correr el seeder, o los
      * tests) se crea con el contenido de muestra, así crear una landing nunca falla.
      */

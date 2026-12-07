@@ -278,7 +278,9 @@ class SectionRegistry
                 ['key' => 'heading_accent', 'type' => 'text', 'label' => 'Título destacado (segunda línea, en itálica dorada)'],
                 ['key' => 'subheading', 'type' => 'textarea', 'label' => 'Subtítulo'],
                 ['key' => 'date', 'type' => 'text', 'label' => 'Fecha'],
-                ['key' => 'place', 'type' => 'text', 'label' => 'Lugar'],
+                // Como el Lugar de la Reserva: de "Datos recurrentes", y arranca con
+                // el lugar del evento (EventLanding::LOCATION_FIELDS).
+                ['key' => 'place', 'type' => 'suggest', 'label' => 'Lugar', 'pool' => 'venues'],
                 ['key' => 'cta_label', 'type' => 'text', 'label' => 'Texto del botón'],
                 ['key' => 'cta_url', 'type' => 'url', 'label' => 'URL del botón (vacía: baja a “Reserva tu lugar”)'],
             ],
