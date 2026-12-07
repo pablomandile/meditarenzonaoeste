@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\EventRequest;
 use App\Models\Event;
+use App\Models\Price;
 use App\Models\Venue;
 use App\Support\EventLanding;
 use App\Support\ImageStorage;
@@ -24,7 +25,10 @@ class EventController extends Controller
 
     public function create(): Response
     {
-        return Inertia::render('Admin/Events/Create', ['venues' => Venue::ordered()->pluck('name')]);
+        return Inertia::render('Admin/Events/Create', [
+            'venues' => Venue::ordered()->pluck('name'),
+            'prices' => Price::ordered()->pluck('name'),
+        ]);
     }
 
     public function store(EventRequest $request): RedirectResponse
@@ -50,8 +54,9 @@ class EventController extends Controller
     {
         return Inertia::render('Admin/Events/Edit', [
             'event' => [...$event->toArray(), 'landing' => self::landing($event)],
-            // Los lugares de "Datos recurrentes", para elegir en el campo Lugar.
+            // Los lugares y precios de "Datos recurrentes", para elegir en Lugar y Precio.
             'venues' => Venue::ordered()->pluck('name'),
+            'prices' => Price::ordered()->pluck('name'),
         ]);
     }
 

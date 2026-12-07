@@ -82,13 +82,15 @@ class RecurringDataTest extends TestCase
         Venue::create(['name' => 'Olivos']);
         Venue::create(['name' => 'Centro Kadampa']);
 
+        \App\Models\Price::create(['name' => 'GRATUITO']);
+
         $this->actingAs($admin)->get('/admin/events/create')
-            ->assertInertia(fn (AssertableInertia $page) => $page->where('venues', ['Centro Kadampa', 'Olivos']));
+            ->assertInertia(fn (AssertableInertia $page) => $page->where('venues', ['Centro Kadampa', 'Olivos'])->where('prices', ['GRATUITO']));
 
         $event = \App\Models\Event::create(['title' => 'Retiro', 'visible' => true]);
 
         $this->actingAs($admin)->get("/admin/events/{$event->id}/edit")
-            ->assertInertia(fn (AssertableInertia $page) => $page->where('venues', ['Centro Kadampa', 'Olivos']));
+            ->assertInertia(fn (AssertableInertia $page) => $page->where('venues', ['Centro Kadampa', 'Olivos'])->where('prices', ['GRATUITO']));
     }
 
     public function test_the_landing_teacher_section_suggests_the_teachers(): void

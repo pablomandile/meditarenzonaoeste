@@ -31,7 +31,7 @@ const breadcrumbs = [{ title: 'Datos recurrentes', href: '/admin/datos-recurrent
                 <h1 class="text-xl font-semibold">Datos recurrentes</h1>
                 <p class="text-sm text-muted-foreground">
                     Cargá acá los maestr@s, los lugares y los precios que se repiten, y después elegilos en los campos “Maestr@”, “Lugar” y “Precio”
-                    de las fichas de clase (en Clases semanales y Cursos y Retiros), sin volver a escribirlos. Tocá cada lista para desplegarla.
+                    de las fichas de clase (en Clases semanales y Cursos y Retiros) y de los eventos, sin volver a escribirlos. Tocá cada lista para desplegarla.
                 </p>
             </div>
 
@@ -65,7 +65,7 @@ const breadcrumbs = [{ title: 'Datos recurrentes', href: '/admin/datos-recurrent
             <NameListCard
                 title="Lugares"
                 :icon="MapPin"
-                description="Aparecen para elegir en el campo “Lugar” de cada ficha de clase. Poné la dirección tal como querés que se lea."
+                description="Aparecen para elegir en el campo “Lugar” de cada ficha de clase y de cada evento. Poné la dirección tal como querés que se lea."
                 :items="venues"
                 store-route="admin.recurring.venues.store"
                 destroy-route="admin.recurring.venues.destroy"
@@ -76,7 +76,7 @@ const breadcrumbs = [{ title: 'Datos recurrentes', href: '/admin/datos-recurrent
             <NameListCard
                 title="Precios"
                 :icon="Ticket"
-                description="Aparecen para elegir en el campo “Precio” de cada ficha de clase. Escribilo tal como querés que se lea."
+                description="Aparecen para elegir en el campo “Precio” de cada ficha de clase y de cada evento. Escribilo tal como querés que se lea."
                 :items="prices"
                 store-route="admin.recurring.prices.store"
                 destroy-route="admin.recurring.prices.destroy"

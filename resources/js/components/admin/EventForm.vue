@@ -18,6 +18,8 @@ const props = defineProps<{
     event?: EventData & { landing?: Landing | null };
     /** Los lugares de "Datos recurrentes": se eligen o se escribe otro. */
     venues?: string[];
+    /** Los precios de "Datos recurrentes", igual que los lugares. */
+    prices?: string[];
 }>();
 
 const form = useForm<Record<string, any>>({
@@ -135,10 +137,7 @@ function submit() {
 
             <div class="grid gap-5 sm:grid-cols-2">
                 <SuggestField v-model="form.location" label="Lugar" :options="venues ?? []" :error="form.errors.location" />
-                <div class="grid gap-2">
-                    <Label>Precio</Label>
-                    <Input v-model="form.price" placeholder="$5.000 / GRATUITO" />
-                </div>
+                <SuggestField v-model="form.price" label="Precio" :options="prices ?? []" :error="form.errors.price" />
             </div>
         </AdminSection>
 
