@@ -327,11 +327,20 @@ class SectionRegistry
             'label' => 'Landing · Maestro',
             'landing' => true,
             'fields' => [
-                ['key' => 'image', 'type' => 'image', 'label' => 'Foto (se recorta vertical, 4:5)'],
                 ['key' => 'kicker', 'type' => 'text', 'label' => 'Línea superior (ej. LA MAESTRA)'],
-                // Se elige de los maestr@s de "Datos recurrentes" o se escribe a mano.
-                ['key' => 'heading', 'type' => 'suggest', 'label' => 'Nombre', 'pool' => 'teachers'],
-                ['key' => 'body', 'type' => 'textarea', 'label' => 'Biografía (un párrafo por bloque, separados por una línea en blanco)'],
+                // Como en "Maestro / persona": elegido un maestr@ de "Datos
+                // recurrentes", el nombre, la biografía y la foto salen de ahí
+                // (PageController::withTeacher) y los campos de abajo se esconden.
+                // Lo guardado en ellos vuelve sólo si se lo desvincula.
+                [
+                    'key' => 'teacher_id',
+                    'type' => 'teacher',
+                    'label' => 'Maestr@ de Datos recurrentes',
+                    'empty' => 'Ninguno (cargar nombre, foto y biografía acá)',
+                ],
+                ['key' => 'heading', 'type' => 'text', 'label' => 'Nombre', 'unless' => 'teacher_id'],
+                ['key' => 'image', 'type' => 'image', 'label' => 'Foto (se recorta vertical, 4:5)', 'unless' => 'teacher_id'],
+                ['key' => 'body', 'type' => 'textarea', 'label' => 'Biografía (un párrafo por bloque, separados por una línea en blanco)', 'unless' => 'teacher_id'],
             ],
         ],
         'landing_program' => [

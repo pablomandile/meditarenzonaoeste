@@ -554,7 +554,7 @@
                     <tr><td>Imagen y texto</td><td>Una imagen a un costado y texto al otro.</td></tr>
                     <tr><td>Frase</td><td>Una cita destacada con su autor.</td></tr>
                     <tr><td>Lista con tildes</td><td>Una lista de lo que incluye o para quién es.</td></tr>
-                    <tr><td>Maestro</td><td>La foto (se recorta vertical) y la biografía de quien enseña.</td></tr>
+                    <tr><td>Maestro</td><td>La foto (se recorta vertical) y la biografía de quien enseña. Si lo elegís de Datos recurrentes, el nombre, la foto y la biografía salen de ahí.</td></tr>
                     <tr><td>Programa</td><td>El cronograma, día por día.</td></tr>
                     <tr><td>Reserva</td><td>Los precios, el botón de inscripción y la tarjeta del lugar con su mapa. El lugar se elige de los cargados en Datos recurrentes, o se escribe otro.</td></tr>
                 </tbody>

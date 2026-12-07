@@ -158,6 +158,27 @@ class EventLandingTest extends TestCase
             ->where('nav', fn ($nav) => collect($nav)->doesntContain('slug', 'iniciacion-de-tara-verde')));
     }
 
+    public function test_the_teacher_section_shows_the_picked_teacher_from_recurring_data(): void
+    {
+        $event = $this->createInternalEvent();
+        $teacher = \App\Models\Teacher::create(['name' => 'Guen Kelsang Atisha', 'description' => 'Maestro residente.', 'photo' => 'teachers/atisha.jpg']);
+        $section = $event->landing->sections()->where('type', 'landing_teacher')->firstOrFail();
+
+        // Sin elegir, lo cargado a mano en la sección.
+        $this->get('/eventos-especiales/iniciacion-de-tara-verde')
+            ->assertInertia(fn (AssertableInertia $page) => $page->where('sections.5.content.heading', 'Guen Kelsang Namdrol'));
+
+        $section->update(['content' => [...$section->content, 'teacher_id' => $teacher->id]]);
+
+        $this->get('/eventos-especiales/iniciacion-de-tara-verde')
+            ->assertInertia(fn (AssertableInertia $page) => $page
+                ->where('sections.5.type', 'landing_teacher')
+                ->where('sections.5.content.heading', 'Guen Kelsang Atisha')
+                ->where('sections.5.content.body', 'Maestro residente.')
+                ->where('sections.5.content.image', 'teachers/atisha.jpg')
+                ->where('sections.5.content.kicker', 'La maestra'));
+    }
+
     public function test_a_hidden_or_external_event_does_not_publish_its_landing(): void
     {
         $event = $this->createInternalEvent();

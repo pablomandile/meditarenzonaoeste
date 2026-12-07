@@ -93,16 +93,18 @@ class RecurringDataTest extends TestCase
             ->assertInertia(fn (AssertableInertia $page) => $page->where('venues', ['Centro Kadampa', 'Olivos'])->where('prices', ['GRATUITO']));
     }
 
-    public function test_the_landing_teacher_section_suggests_the_teachers(): void
+    public function test_the_landing_teacher_section_picks_from_the_teachers(): void
     {
         $this->seed(ContentSeeder::class);
         Teacher::create(['name' => 'Guen Kelsang Namdrol']);
         $section = \App\Support\EventLanding::template()->sections()->where('type', 'landing_teacher')->first();
 
         $this->actingAs($this->admin())->get("/admin/sections/{$section->id}/edit")
-            ->assertInertia(fn (AssertableInertia $page) => $page
-                ->where('pools.teachers', ['Guen Kelsang Namdrol'])
-                ->where('fields.2.type', 'suggest'));
+            ->assertInertia(fn (AssertableInertia $page) => $page->where(
+                'fields',
+                fn ($fields) => collect($fields)->firstWhere('key', 'teacher_id')['choices'][0]['name'] === 'Guen Kelsang Namdrol'
+                    && collect($fields)->whereIn('key', ['heading', 'image', 'body'])->every(fn ($field) => $field['unless'] === 'teacher_id'),
+            ));
     }
 
     public function test_the_landing_booking_section_picks_the_place_from_the_venues(): void

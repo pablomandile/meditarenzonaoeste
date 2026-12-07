@@ -54,6 +54,11 @@ class PageController extends Controller
     /** También la usa la vista previa de la plantilla, desde el panel. */
     public static function eventLandingResponse(Page $landing, bool $preview = false): Response
     {
+        $sections = $landing->sections()->visible()->orderBy('position')->get();
+
+        // La sección del maestro puede tener un maestr@ de "Datos recurrentes".
+        $teachers = $sections->contains('type', 'landing_teacher') ? Teacher::all() : new Collection;
+
         return Inertia::render('Public/EventLanding', [
             'page' => [
                 'slug' => $landing->slug,
@@ -63,11 +68,13 @@ class PageController extends Controller
                 'admin_url' => auth()->check() ? $landing->adminUrl() : null,
             ],
             'preview' => $preview,
-            'sections' => $landing->sections()->visible()->orderBy('position')->get()->map(fn ($section) => [
+            'sections' => $sections->map(fn ($section) => [
                 'id' => $section->id,
                 'type' => $section->type,
                 'key' => $section->key,
-                'content' => $section->content ?? [],
+                'content' => $section->type === 'landing_teacher'
+                    ? self::withTeacher($section->content ?? [], $teachers, 'heading')
+                    : $section->content ?? [],
             ])->values(),
         ]);
     }
@@ -196,10 +203,10 @@ class PageController extends Controller
     }
 
     /**
-     * Una sección "Maestro / persona" o "Texto con imagen" con un maestr@ elegido
-     * muestra el nombre, la descripción y la foto de "Datos recurrentes". El
-     * nombre va en $nameKey: 'name' en la persona, 'heading' en el texto con
-     * imagen.
+     * Una sección "Maestro / persona", "Texto con imagen" o "Landing · Maestro"
+     * con un maestr@ elegido muestra el nombre, la descripción y la foto de
+     * "Datos recurrentes". El nombre va en $nameKey: 'name' en la persona,
+     * 'heading' en las otras dos.
      *
      * Con un maestr@ elegido, todo sale de la lista: si le falta la descripción o
      * la foto, la sección va sin ellas. No se completa con lo guardado en la
