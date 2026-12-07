@@ -205,6 +205,31 @@ class EventLandingTest extends TestCase
         $this->assertSame('Alsina 298, San Isidro', $booking->fresh()->content['address']);
     }
 
+    public function test_the_booking_without_prices_publishes_the_event_price(): void
+    {
+        $event = $this->createInternalEvent();
+        $booking = $event->landing->sections()->where('type', 'landing_booking')->firstOrFail();
+        $booking->update(['content' => [...$booking->content, 'prices' => []]]);
+        $event->update(['price' => '$ 25.000']);
+
+        $this->get('/eventos-especiales/iniciacion-de-tara-verde')
+            ->assertInertia(fn (AssertableInertia $page) => $page
+                ->where('sections.7.type', 'landing_booking')
+                ->where('sections.7.content.prices', [['note' => null, 'amount' => '$ 25.000']]));
+
+        $this->actingAs($this->admin())->get("/admin/sections/{$booking->id}/edit")
+            ->assertInertia(fn (AssertableInertia $page) => $page
+                ->where('section.content.prices', [])
+                ->where('hints.prices', 'Sin precios cargados se publica el Precio del evento: “$ 25.000”.'));
+
+        // Con precios cargados, mandan ésos.
+        $booking->update(['content' => [...$booking->content, 'prices' => [['note' => 'General', 'amount' => '$ 20.000']]]]);
+
+        $this->get('/eventos-especiales/iniciacion-de-tara-verde')
+            ->assertInertia(fn (AssertableInertia $page) => $page
+                ->where('sections.7.content.prices', [['note' => 'General', 'amount' => '$ 20.000']]));
+    }
+
     public function test_an_empty_landing_place_starts_with_the_event_location_in_the_form(): void
     {
         $event = $this->createInternalEvent();

@@ -78,6 +78,16 @@ class SectionController extends Controller
         }
 
         // Aclaraciones por campo, debajo del input.
+        if ($section->type === 'landing_booking' && $section->page->event_id) {
+            $price = $section->page->event?->price;
+
+            $props['hints'] = [
+                'prices' => filled($price)
+                    ? "Sin precios cargados se publica el Precio del evento: “{$price}”."
+                    : 'Sin precios cargados se publica el Precio del evento, que ahora está vacío.',
+            ];
+        }
+
         if ($section->type === 'class_info') {
             $auto = Occurrences::schedule($section->content['occurrences'] ?? []);
             $anchor = $section->content['anchor'] ?? null;

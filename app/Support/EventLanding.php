@@ -32,6 +32,25 @@ class EventLanding
     public const LOCATION_FIELDS = ['landing_hero' => 'place', 'landing_booking' => 'address'];
 
     /**
+     * La reserva sin precios cargados publica el Precio del evento, el de ahora:
+     * cambiarlo en el evento cambia la landing sin tocarla. Lo guardado no se toca.
+     *
+     * @param  array<string, mixed>  $content
+     * @return array<string, mixed>
+     */
+    public static function withEventPrice(array $content, ?Event $event): array
+    {
+        $loaded = collect($content['prices'] ?? [])
+            ->contains(fn ($price) => filled($price['note'] ?? null) || filled($price['amount'] ?? null));
+
+        if (! $loaded && filled($event?->price)) {
+            $content['prices'] = [['note' => null, 'amount' => $event->price]];
+        }
+
+        return $content;
+    }
+
+    /**
      * El evento cambió de lugar: la landing lo sigue en los campos que todavía
      * tenían el lugar anterior o estaban vacíos. Si en la landing se eligió otro
      * a mano, se respeta.

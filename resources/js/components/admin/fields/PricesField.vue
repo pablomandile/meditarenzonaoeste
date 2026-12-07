@@ -6,7 +6,7 @@ import { Plus, Trash2 } from 'lucide-vue-next';
 
 type Price = { note: string | null; amount: string | null };
 
-defineProps<{ label: string; error?: string }>();
+defineProps<{ label: string; error?: string; hint?: string }>();
 
 const model = defineModel<Price[]>({ default: () => [] });
 
@@ -38,6 +38,7 @@ function remove(index: number) {
         </div>
 
         <Button type="button" variant="outline" size="sm" class="w-fit" @click="add"> <Plus class="mr-1 h-4 w-4" /> Agregar precio </Button>
+        <p v-if="hint" class="text-xs text-muted-foreground">{{ hint }}</p>
         <p v-if="error" class="text-sm text-red-600">{{ error }}</p>
     </div>
 </template>

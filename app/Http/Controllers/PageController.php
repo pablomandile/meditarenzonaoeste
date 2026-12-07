@@ -9,6 +9,7 @@ use App\Models\Section;
 use App\Models\Setting;
 use App\Models\Teacher;
 use App\Support\EventCalendar;
+use App\Support\EventLanding;
 use App\Support\Occurrences;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Collection;
@@ -72,9 +73,11 @@ class PageController extends Controller
                 'id' => $section->id,
                 'type' => $section->type,
                 'key' => $section->key,
-                'content' => $section->type === 'landing_teacher'
-                    ? self::withTeacher($section->content ?? [], $teachers, 'heading')
-                    : $section->content ?? [],
+                'content' => match ($section->type) {
+                    'landing_teacher' => self::withTeacher($section->content ?? [], $teachers, 'heading'),
+                    'landing_booking' => EventLanding::withEventPrice($section->content ?? [], $landing->event),
+                    default => $section->content ?? [],
+                },
             ])->values(),
         ]);
     }

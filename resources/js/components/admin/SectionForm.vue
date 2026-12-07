@@ -201,7 +201,13 @@ const groups = computed(() => {
                     :error="fieldError(field.key)"
                 />
 
-                <PricesField v-else-if="field.type === 'prices'" v-model="content[field.key]" :label="field.label" :error="fieldError(field.key)" />
+                <PricesField
+                    v-else-if="field.type === 'prices'"
+                    v-model="content[field.key]"
+                    :label="field.label"
+                    :hint="hints?.[field.key]"
+                    :error="fieldError(field.key)"
+                />
 
                 <ImagesField
                     v-else-if="field.type === 'images'"
