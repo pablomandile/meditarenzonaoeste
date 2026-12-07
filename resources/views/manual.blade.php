@@ -556,7 +556,7 @@
                     <tr><td>Lista con tildes</td><td>Una lista de lo que incluye o para quién es.</td></tr>
                     <tr><td>Maestro</td><td>La foto (se recorta vertical) y la biografía de quien enseña.</td></tr>
                     <tr><td>Programa</td><td>El cronograma, día por día.</td></tr>
-                    <tr><td>Reserva</td><td>Los precios, el botón de inscripción y la tarjeta del lugar con su mapa.</td></tr>
+                    <tr><td>Reserva</td><td>Los precios, el botón de inscripción y la tarjeta del lugar con su mapa. El lugar se elige de los cargados en Datos recurrentes, o se escribe otro.</td></tr>
                 </tbody>
             </table>
             <p><span class="boton-ui">Vista previa</span> muestra la plantilla como la vería una visita.</p>

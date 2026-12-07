@@ -65,7 +65,7 @@ const breadcrumbs = [{ title: 'Datos recurrentes', href: '/admin/datos-recurrent
             <NameListCard
                 title="Lugares"
                 :icon="MapPin"
-                description="Aparecen para elegir en el campo “Lugar” de cada ficha de clase y de cada evento. Poné la dirección tal como querés que se lea."
+                description="Aparecen para elegir en el campo “Lugar” de cada ficha de clase, de cada evento y de la sección Reserva de su landing. Poné la dirección tal como querés que se lea."
                 :items="venues"
                 store-route="admin.recurring.venues.store"
                 destroy-route="admin.recurring.venues.destroy"

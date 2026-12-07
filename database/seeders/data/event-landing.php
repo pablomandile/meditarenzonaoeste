@@ -143,7 +143,6 @@ return [
                 'cta_label' => 'Inscribirme',
                 'cta_url' => null,
                 'place_label' => 'Lugar',
-                'venue' => '{site_name}',
                 'address' => '{address}',
                 'map_query' => null,
             ],

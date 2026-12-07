@@ -356,8 +356,10 @@ class SectionRegistry
                 ['key' => 'cta_label', 'type' => 'text', 'label' => 'Texto del botón'],
                 ['key' => 'cta_url', 'type' => 'url', 'label' => 'URL del botón (inscripción)'],
                 ['key' => 'place_label', 'type' => 'text', 'label' => 'Rótulo de la tarjeta de lugar (ej. LUGAR)'],
-                ['key' => 'venue', 'type' => 'text', 'label' => 'Nombre del lugar'],
-                ['key' => 'address', 'type' => 'textarea', 'label' => 'Dirección'],
+                // Un solo campo, con los lugares de "Datos recurrentes" (ya traen la
+                // dirección). Antes eran dos, 'venue' (nombre) y 'address'; el
+                // 'venue' que quedó guardado en landings viejas ya no se muestra.
+                ['key' => 'address', 'type' => 'suggest', 'label' => 'Lugar', 'pool' => 'venues'],
                 ['key' => 'map_query', 'type' => 'text', 'label' => 'Búsqueda para el mapa (vacía: se usa la dirección)'],
             ],
         ],

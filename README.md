@@ -93,7 +93,7 @@ Con **Link interno**, al guardar el evento se crea su landing en `/eventos-espec
 - **Las tarjetas, el listado, el pop-up, el calendario y el newsletter no saben nada de landings**: con Link interno el evento guarda la dirección de la landing en `cta_url` y vacía `image_url`, y todos esos lugares ya leen esos campos. El texto del botón arranca en “Más información”.
 - **La inscripción se configura dentro de la landing**: el botón del banner (vacío, baja a “Reserva tu lugar”) y el de la tarjeta de precio. Sin URL, el de precio no se publica; en la vista previa se dibuja igual para ver el diseño.
 - **Publicada** mientras el evento esté visible y en Link interno. Si no, las visitas reciben 404 y quien tiene sesión la ve con una cinta de “vista previa”. Pasar a Link externo **no la borra** (volver a interno recupera la misma); borrar el evento sí, con sus imágenes.
-- “Reserva tu lugar” lleva un **mapa de Google embebido** armado con el lugar y la dirección (o con la búsqueda que se escriba), además del enlace “Ver ubicación en el mapa” de la página original.
+- “Reserva tu lugar” lleva un **mapa de Google embebido** armado con el lugar, que se elige de Datos recurrentes (o con la búsqueda que se escriba), además del enlace “Ver ubicación en el mapa” de la página original.
 - Si la plantilla no existe —un deploy sin correr el seeder— la primera landing la siembra sola desde `database/seeders/data/event-landing.php`.
 
 ### Modo "En construcción"

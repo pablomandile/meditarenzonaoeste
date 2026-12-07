@@ -105,6 +105,20 @@ class RecurringDataTest extends TestCase
                 ->where('fields.2.type', 'suggest'));
     }
 
+    public function test_the_landing_booking_section_picks_the_place_from_the_venues(): void
+    {
+        $this->seed(ContentSeeder::class);
+        Venue::create(['name' => 'Alsina 298, San Isidro']);
+        $section = \App\Support\EventLanding::template()->sections()->where('type', 'landing_booking')->first();
+
+        $this->actingAs($this->admin())->get("/admin/sections/{$section->id}/edit")
+            ->assertInertia(fn (AssertableInertia $page) => $page
+                ->where('pools.venues', ['Alsina 298, San Isidro'])
+                ->where('fields', fn ($fields) => collect($fields)->contains(
+                    fn ($field) => $field['key'] === 'address' && $field['type'] === 'suggest' && $field['pool'] === 'venues',
+                ) && ! collect($fields)->contains('key', 'venue')));
+    }
+
     public function test_seeder_fills_the_lists_from_the_existing_class_cards(): void
     {
         $this->seed(ContentSeeder::class);

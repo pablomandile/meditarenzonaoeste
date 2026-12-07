@@ -13,17 +13,17 @@ const prices = computed<{ note: string | null; amount: string | null }[]>(() => 
 const hasButton = computed(() => !!c.value.cta_label && (!!c.value.cta_url || preview));
 const showPrice = computed(() => prices.value.length > 0 || hasButton.value);
 
-/** La búsqueda del mapa: la escrita a mano, o el lugar y la dirección. */
-const mapQuery = computed<string>(
-    () =>
-        c.value.map_query ||
-        [c.value.venue, c.value.address]
-            .filter(Boolean)
-            .join(', ')
-            .replace(/\s*\n\s*/g, ' '),
-);
+/**
+ * El lugar es un solo texto, elegido de "Datos recurrentes" (ver SectionRegistry).
+ * Las landings viejas pueden tener además 'venue' (el nombre aparte): ya no se
+ * edita, así que tampoco se muestra.
+ */
+const place = computed<string>(() => (c.value.address ?? '').replace(/\s*\n\s*/g, ' ').trim());
+
+/** La búsqueda del mapa: la escrita a mano, o el lugar. */
+const mapQuery = computed<string>(() => c.value.map_query || place.value);
 const embed = computed(() => (mapQuery.value ? `https://maps.google.com/maps?q=${encodeURIComponent(mapQuery.value)}&output=embed` : null));
-const showPlace = computed(() => !!(c.value.venue || c.value.address));
+const showPlace = computed(() => !!place.value);
 </script>
 
 <template>
@@ -54,8 +54,7 @@ const showPlace = computed(() => !!(c.value.venue || c.value.address));
             <div v-if="showPlace" class="lp-detail-card">
                 <span class="lp-detail-icon" aria-hidden="true">⌖</span>
                 <span v-if="c.place_label" class="lp-detail-label">{{ c.place_label }}</span>
-                <h3 v-if="c.venue">{{ c.venue }}</h3>
-                <p v-if="c.address">{{ c.address }}</p>
+                <h3>{{ place }}</h3>
                 <iframe
                     v-if="embed"
                     :src="embed"
