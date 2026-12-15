@@ -88,6 +88,9 @@ await conSesion(async (page) => {
 
     // Ajustes del sitio: un recorte por bloque.
     await ir(page, '/admin/settings');
+    // Las capturas van a un repo público: las cuentas con acceso al panel se tapan con
+    // ejemplos. Sólo cambia lo que se ve en este navegador; no se guarda nada.
+    await page.locator('#google_allowed_emails').evaluate((el) => (el.value = 'maestra@ejemplo.com\nsecretaria@ejemplo.com'));
     const ajustes = {
         'ajustes-contacto': 'Datos de contacto y logo',
         'ajustes-fuente': 'Fuente de los títulos',

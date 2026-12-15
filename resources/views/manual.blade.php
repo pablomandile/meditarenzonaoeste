@@ -22,6 +22,7 @@
         ['eventos', 'Eventos', [
             ['eventos-listado', 'El listado de eventos'],
             ['eventos-formulario', 'Crear o editar un evento'],
+            ['eventos-landing', 'El evento y su landing'],
         ]],
         ['plantilla', 'Plantilla de landing', []],
         ['calendario', 'Calendario', []],
@@ -405,6 +406,7 @@
             <p>Arriba a la derecha, <span class="boton-ui">Ver página</span> abre la página en el sitio para controlar cómo quedó.</p>
             <div class="nota">
                 <p><strong>Plantilla (con candado):</strong> algunas páginas tienen una sección marcada como «Plantilla». Es un molde que está siempre oculto y no se puede borrar: se clona para crear secciones nuevas con la estructura ya armada.</p>
+                <p><strong>Maestro principal:</strong> en Clases semanales y en Cursos y Retiros, la sección que presenta a quien enseña figura siempre con este nombre en el listado. En el sitio se ve el nombre de la persona. Para cambiarla, tocá <span class="boton-ui">Editar</span> y elegí otro maestr@ de <a href="#datos-recurrentes">Datos recurrentes</a>, o escribí ahí mismo el nombre, el texto y la imagen.</p>
                 <p><strong>Fichas gratuitas de otras páginas:</strong> en la página Gratis hay una sección que se arma sola con las fichas de Clases semanales y Cursos y Retiros que tienen tildado «Gratuito». No se edita: para cambiarla, editá esas fichas en su página.</p>
             </div>
         </div>
@@ -520,19 +522,28 @@
                 <li><strong>Fecha de fin:</strong> sólo si dura varios días; vacía si empieza y termina el mismo día.</li>
                 <li><strong>Hora de inicio</strong> y <strong>de fin</strong>.</li>
                 <li><strong>Fecha y horario (texto):</strong> se arma solo con los datos de arriba. Escribí algo sólo si querés otro texto.</li>
-                <li><strong>Lugar</strong> y <strong>Precio</strong> (por ejemplo «$5.000» o «GRATUITO»).</li>
+                <li><strong>Lugar</strong> y <strong>Precio:</strong> elegilos de <a href="#datos-recurrentes">Datos recurrentes</a> o escribilos (por ejemplo «$5.000» o «GRATUITO»). Si el evento tiene landing, de acá los toma (ver <a href="#eventos-landing">El evento y su landing</a>).</li>
             </ul>
             <h4>Enlace y botón</h4>
             <p>Hay dos formas de enlazar el evento:</p>
             <ul>
-                <li><strong>Link externo:</strong> el afiche y el botón llevan a una página de afuera (un formulario de Google, Instagram…). Completás el texto y la dirección del botón.</li>
-                <li><strong>Link interno:</strong> el evento tiene su propia página dentro del sitio (una <em>landing</em>), armada a partir de la plantilla. Los botones de inscripción se configuran dentro de la landing. Una vez creado, el botón para editarla aparece en este mismo bloque y en el listado.</li>
+                <li><strong>Link externo</strong> (viene elegido al crear un evento): el afiche y el botón llevan a una página de afuera (un formulario de Google, Instagram…). Completás el texto y la dirección del botón. <strong>No se crea landing.</strong></li>
+                <li><strong>Link interno:</strong> el evento tiene su propia página dentro del sitio (una <em>landing</em>), armada a partir de la plantilla. Se crea sola al guardar con esta opción elegida, y el panel te lleva directo a editarla. Los botones de inscripción se configuran dentro de la landing. Después, el botón para editarla aparece en este mismo bloque y en el listado.</li>
             </ul>
+            <div class="nota"><p>Si creaste un evento con «Link externo» y querés que tenga landing, editalo, elegí «Link interno» y guardá. Si después volvés a «Link externo», la landing no se borra: deja de publicarse y queda guardada.</p></div>
             <h4>Imagen y visibilidad</h4>
             <ul>
                 <li><strong>Imagen / afiche</strong> del evento.</li>
                 <li><strong>URL de la imagen:</strong> opcional, a dónde lleva el clic sobre el afiche. Vacía, va al mismo lugar que el botón.</li>
                 <li><strong>Visible en el sitio</strong> y <strong>Destacar en la página de inicio</strong>.</li>
+            </ul>
+
+            <h3 id="eventos-landing">El evento y su landing</h3>
+            <p>La landing es una copia de la plantilla que después se edita por separado, pero algunos datos los sigue tomando del evento:</p>
+            <ul>
+                <li><strong>Al crearla</strong> se completan el título, la fecha, el lugar y el precio con los del evento.</li>
+                <li><strong>Lugar:</strong> el del <em>Banner con botón</em> y el de la <em>Reserva</em> siguen al evento. Si cambiás el lugar en el evento, la landing se actualiza sola, salvo en la sección donde hayas elegido otro lugar a mano. Si el campo está vacío, al editar la sección aparece ya elegido el lugar del evento.</li>
+                <li><strong>Precio:</strong> si la <em>Reserva</em> no tiene precios cargados, se publica el Precio del evento, siempre el actual. Con precios cargados en la Reserva (por ejemplo uno general y otro con tarjeta), se muestran ésos.</li>
             </ul>
         </div>
 
@@ -549,14 +560,14 @@
             <table>
                 <thead><tr><th>Sección</th><th>Qué muestra</th></tr></thead>
                 <tbody>
-                    <tr><td>Banner con botón</td><td>La imagen de fondo con el título, la fecha, el lugar y el botón principal. Si el botón no tiene dirección, baja hasta «Reserva tu lugar».</td></tr>
+                    <tr><td>Banner con botón</td><td>La imagen de fondo con el título, la fecha, el lugar y el botón principal. Si el botón no tiene dirección, baja hasta «Reserva tu lugar». El lugar se elige de Datos recurrentes y sigue al del evento.</td></tr>
                     <tr><td>Texto con tarjetas numeradas</td><td>Un texto de presentación y tarjetas que se numeran solas (01, 02, 03…).</td></tr>
                     <tr><td>Imagen y texto</td><td>Una imagen a un costado y texto al otro.</td></tr>
                     <tr><td>Frase</td><td>Una cita destacada con su autor.</td></tr>
                     <tr><td>Lista con tildes</td><td>Una lista de lo que incluye o para quién es.</td></tr>
-                    <tr><td>Maestro</td><td>La foto (se recorta vertical) y la biografía de quien enseña. Si lo elegís de Datos recurrentes, el nombre, la foto y la biografía salen de ahí.</td></tr>
+                    <tr><td>Maestro</td><td>La foto (se recorta vertical), el nombre y la biografía de quien enseña. Elegí el maestr@ en el select de Datos recurrentes: el nombre, la foto y la biografía salen de ahí, y en el formulario quedan sólo la línea superior y el select. Con «Ninguno» se cargan a mano.</td></tr>
                     <tr><td>Programa</td><td>El cronograma, día por día.</td></tr>
-                    <tr><td>Reserva</td><td>Los precios, el botón de inscripción y la tarjeta del lugar con su mapa. El lugar se elige de los cargados en Datos recurrentes, o se escribe otro.</td></tr>
+                    <tr><td>Reserva</td><td>Los precios, el botón de inscripción y la tarjeta del lugar con su mapa. El lugar se elige de Datos recurrentes (o se escribe otro) y sigue al del evento. Sin precios cargados, se publica el Precio del evento.</td></tr>
                 </tbody>
             </table>
             <p><span class="boton-ui">Vista previa</span> muestra la plantilla como la vería una visita.</p>
@@ -666,12 +677,12 @@
         <div class="capitulo">
             <h2 id="datos-recurrentes">Datos recurrentes</h2>
             <p>
-                Los maestr@s, lugares y precios que se repiten en muchas fichas. Se cargan una vez acá y después se eligen en los campos
-                «Maestr@», «Lugar» y «Precio» de las fichas de clase, sin volver a escribirlos. Tocá cada lista para desplegarla.
+                Los maestr@s, lugares y precios que se repiten. Se cargan una vez acá y después se eligen en los campos «Maestr@», «Lugar» y
+                «Precio» de las fichas de clase, de los eventos y de las landings, sin volver a escribirlos. Tocá cada lista para desplegarla.
             </p>
             <x-manual-figura archivo="datos-recurrentes" pie="Las tres listas: Maestr@s, Lugares y Precios." />
             <ul>
-                <li><strong>Maestr@s:</strong> con <span class="boton-ui">Editar</span> les cargás una descripción y una foto, que se ven al tocar su nombre en la ficha de clase y en las secciones que los usan.</li>
+                <li><strong>Maestr@s:</strong> con <span class="boton-ui">Editar</span> les cargás una descripción y una foto, que se ven al tocar su nombre en la ficha de clase y en las secciones que los usan (Maestro principal, Maestro / persona, Texto con imagen y el Maestro de las landings). Si una de esas secciones elige un maestr@ sin foto, se publica sin foto.</li>
                 <li><strong>Lugares:</strong> escribí la dirección tal como querés que se lea.</li>
                 <li><strong>Precios:</strong> escribilo tal como querés que se lea (por ejemplo «$5.000 (Bono 4 clases $15.000)»).</li>
             </ul>
