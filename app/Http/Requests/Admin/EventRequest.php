@@ -32,6 +32,8 @@ class EventRequest extends FormRequest
             'image_url' => ['nullable', 'string', 'max:500'],
             'visible' => ['boolean'],
             'show_on_home' => ['boolean'],
+            'show_on_classes' => ['boolean'],
+            'show_on_courses' => ['boolean'],
             'show_on_calendar' => ['boolean'],
         ];
     }

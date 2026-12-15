@@ -236,7 +236,7 @@ class SectionRegistry
             'label' => 'Listado de eventos',
             'fields' => [
                 ['key' => 'heading', 'type' => 'text', 'label' => 'Título'],
-                ['key' => 'empty_text', 'type' => 'text', 'label' => 'Texto si no hay eventos'],
+                ['key' => 'empty_text', 'type' => 'text', 'label' => 'Texto si no hay eventos (en Clases y en Cursos no se usa: sin eventos, la sección no aparece)'],
             ],
         ],
         'event_calendar' => [

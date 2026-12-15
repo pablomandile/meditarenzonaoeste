@@ -15,6 +15,16 @@ class Event extends Model
 
     public const LINK_INTERNAL = 'internal';
 
+    /**
+     * Las páginas que sólo listan los eventos que las eligieron, con la columna que
+     * lo guarda. Cualquier otra con un "Listado de eventos" los lista todos. El
+     * inicio va aparte (show_on_home): usa otra sección, la de destacados.
+     */
+    public const PAGE_COLUMNS = [
+        'clases-semanales' => 'show_on_classes',
+        'cursos-y-retiros' => 'show_on_courses',
+    ];
+
     protected $attributes = [
         'link_type' => self::LINK_EXTERNAL,
     ];
@@ -39,6 +49,8 @@ class Event extends Model
         'image_url',
         'visible',
         'show_on_home',
+        'show_on_classes',
+        'show_on_courses',
         'show_on_calendar',
         'position',
     ];
@@ -50,6 +62,8 @@ class Event extends Model
             'ends_at' => 'date',
             'visible' => 'boolean',
             'show_on_home' => 'boolean',
+            'show_on_classes' => 'boolean',
+            'show_on_courses' => 'boolean',
             'show_on_calendar' => 'boolean',
             'position' => 'integer',
         ];
@@ -125,6 +139,14 @@ class Event extends Model
     public function scopeVisible(Builder $query): Builder
     {
         return $query->where('visible', true);
+    }
+
+    /** Los que lista la sección "Listado de eventos" de la página $slug. */
+    public function scopeListedOn(Builder $query, string $slug): Builder
+    {
+        $column = self::PAGE_COLUMNS[$slug] ?? null;
+
+        return $query->visible()->when($column, fn (Builder $query) => $query->where($column, true));
     }
 
     public function scopeOnCalendar(Builder $query): Builder

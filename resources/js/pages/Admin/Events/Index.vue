@@ -14,6 +14,12 @@ const breadcrumbs = [{ title: 'Eventos', href: '/admin/events' }];
 
 const { confirm } = useConfirm();
 
+/** Las páginas donde sale además de Eventos especiales. */
+const alsoOn = (event: EventData) =>
+    [event.show_on_home && 'Inicio', event.show_on_classes && 'Clases semanales', event.show_on_courses && 'Cursos y Retiros']
+        .filter(Boolean)
+        .join(' · ');
+
 function toggle(id: number) {
     router.patch(route('admin.events.toggle', id), {}, { preserveScroll: true });
 }
@@ -44,7 +50,10 @@ async function destroy(event: EventData) {
             <div class="flex flex-wrap items-center justify-between gap-2">
                 <div>
                     <h1 class="text-xl font-semibold">Eventos especiales</h1>
-                    <p class="text-sm text-muted-foreground">Se muestran en la página Eventos especiales y, si los destacás, en el inicio.</p>
+                    <p class="text-sm text-muted-foreground">
+                        Se muestran en la página Eventos especiales y, si lo elegís en cada uno, en el inicio, en Clases semanales y en Cursos y
+                        Retiros.
+                    </p>
                 </div>
                 <div class="flex flex-wrap gap-2">
                     <Button as-child variant="outline">
@@ -85,6 +94,7 @@ async function destroy(event: EventData) {
                             <div class="min-w-0">
                                 <p class="truncate font-medium">{{ event.title }}</p>
                                 <p class="truncate text-sm text-muted-foreground">{{ event.date_label }}</p>
+                                <p v-if="alsoOn(event)" class="text-xs text-muted-foreground">También en: {{ alsoOn(event) }}</p>
                                 <p v-if="event.link_type === 'internal'" class="text-xs text-muted-foreground">Link interno · landing propia</p>
                             </div>
                         </div>

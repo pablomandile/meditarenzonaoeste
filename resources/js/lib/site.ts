@@ -29,6 +29,8 @@ export type EventData = {
     image_url: string | null;
     visible: boolean;
     show_on_home: boolean;
+    show_on_classes: boolean;
+    show_on_courses: boolean;
     show_on_calendar: boolean;
 };
 

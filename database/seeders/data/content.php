@@ -288,6 +288,15 @@ return [
                 ],
             ],
             [
+                // Sólo los eventos con "Clases semanales" tildado; sin ninguno, no se ve.
+                'type' => 'event_list',
+                'key' => 'eventos',
+                'content' => [
+                    'heading' => null,
+                    'empty_text' => null,
+                ],
+            ],
+            [
                 'type' => 'faq',
                 'key' => 'faq',
                 'content' => [

@@ -7,6 +7,7 @@ use App\Models\Page;
 use App\Models\Section;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
+use Illuminate\Database\Eloquent\Collection;
 
 /**
  * Arma la grilla mensual del calendario público a partir de las secciones
@@ -216,7 +217,7 @@ class EventCalendar
             ->ordered()
             ->get();
 
-        $page = self::eventsPage();
+        $pages = self::eventPages();
         $activities = [];
 
         foreach ($events as $event) {
@@ -248,7 +249,7 @@ class EventCalendar
                     'cta_label' => $event->cta_label,
                     'cta_url' => $event->cta_url,
                     'image_path' => $event->image_path,
-                    'source' => $page ? self::source($page) : ['slug' => 'eventos', 'title' => 'Eventos', 'url' => null],
+                    'source' => self::eventSource($event, $pages),
                 ];
 
                 $cursor = $cursor->addDay();
@@ -286,24 +287,42 @@ class EventCalendar
             }
         }
 
-        if (Event::visible()->onCalendar()->whereNotNull('starts_at')->exists()) {
-            $page = self::eventsPage();
+        $eventPages = self::eventPages();
 
-            $sources[] = $page ? self::source($page) : ['slug' => 'eventos', 'title' => 'Eventos', 'url' => null];
+        foreach (Event::visible()->onCalendar()->whereNotNull('starts_at')->ordered()->get() as $event) {
+            $sources[] = self::eventSource($event, $eventPages);
         }
 
-        return $sources;
+        // Un evento que se muestra en Cursos comparte el color de sus fichas.
+        return collect($sources)->unique('slug')->values()->all();
     }
 
     /**
-     * Un evento no pertenece a una página: se usa la primera del menú que los
-     * liste, para que la ficha del calendario pueda enlazar a algún lado.
+     * Las páginas del menú que listan eventos, en su orden.
+     *
+     * @return Collection<int, Page>
      */
-    private static function eventsPage(): ?Page
+    private static function eventPages(): Collection
     {
         return Page::inMenu()
             ->whereHas('sections', fn ($query) => $query->where('type', 'event_list')->visible())
-            ->first();
+            ->get();
+    }
+
+    /**
+     * Un evento no pertenece a una página: se usa la primera del menú que los liste
+     * a todos y, si no hay, la primera donde el evento eligió mostrarse (Clases o
+     * Cursos), para que la ficha del calendario pueda enlazar a algún lado.
+     *
+     * @param  Collection<int, Page>  $pages
+     * @return array<string, ?string>
+     */
+    private static function eventSource(Event $event, Collection $pages): array
+    {
+        $page = $pages->first(fn (Page $page) => ! isset(Event::PAGE_COLUMNS[$page->slug]))
+            ?? $pages->first(fn (Page $page) => (bool) $event->{Event::PAGE_COLUMNS[$page->slug]});
+
+        return $page ? self::source($page) : ['slug' => 'eventos', 'title' => 'Eventos', 'url' => null];
     }
 
     /**

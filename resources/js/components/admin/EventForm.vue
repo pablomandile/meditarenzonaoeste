@@ -41,6 +41,8 @@ const form = useForm<Record<string, any>>({
     image: null as File | null,
     visible: props.event?.visible ?? true,
     show_on_home: props.event?.show_on_home ?? false,
+    show_on_classes: props.event?.show_on_classes ?? false,
+    show_on_courses: props.event?.show_on_courses ?? false,
     show_on_calendar: props.event?.show_on_calendar ?? false,
 });
 
@@ -228,14 +230,31 @@ function submit() {
                     Visible en el sitio
                 </label>
                 <label class="flex items-center gap-2 text-sm">
-                    <input v-model="form.show_on_home" type="checkbox" class="h-4 w-4 rounded border-gray-300" />
-                    Destacar en la página de inicio
-                </label>
-                <label class="flex items-center gap-2 text-sm">
                     <input v-model="form.show_on_calendar" type="checkbox" class="h-4 w-4 rounded border-gray-300" />
                     Mostrar en el calendario
                 </label>
             </div>
+
+            <fieldset class="grid gap-2">
+                <legend class="mb-2 text-sm font-medium">Mostrarlo también en</legend>
+                <div class="flex flex-wrap gap-x-6 gap-y-3">
+                    <label class="flex items-center gap-2 text-sm">
+                        <input v-model="form.show_on_home" type="checkbox" class="h-4 w-4 rounded border-gray-300" />
+                        Página de inicio
+                    </label>
+                    <label class="flex items-center gap-2 text-sm">
+                        <input v-model="form.show_on_classes" type="checkbox" class="h-4 w-4 rounded border-gray-300" />
+                        Clases semanales
+                    </label>
+                    <label class="flex items-center gap-2 text-sm">
+                        <input v-model="form.show_on_courses" type="checkbox" class="h-4 w-4 rounded border-gray-300" />
+                        Cursos y Retiros
+                    </label>
+                </div>
+                <p class="text-xs text-muted-foreground">
+                    En Clases y en Cursos aparece donde esté la sección «Listado de eventos» de esa página: podés moverla desde Páginas.
+                </p>
+            </fieldset>
         </AdminSection>
 
         <div class="flex items-center gap-3">

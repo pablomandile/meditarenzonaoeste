@@ -441,7 +441,7 @@
                     <tr><td>Reseñas</td><td>Comentarios de personas que participaron.</td></tr>
                     <tr><td>Preguntas frecuentes</td><td>Las preguntas que elijas de la lista de Preguntas frecuentes.</td></tr>
                     <tr><td>Eventos destacados (home)</td><td>Los eventos marcados para el inicio. Se elige sólo el título.</td></tr>
-                    <tr><td>Listado de eventos</td><td>Todos los eventos visibles, con un texto para cuando no hay ninguno.</td></tr>
+                    <tr><td>Listado de eventos</td><td>Todos los eventos visibles, con un texto para cuando no hay ninguno. En Clases semanales y en Cursos y Retiros, sólo los que tengan tildada esa página.</td></tr>
                     <tr><td>Calendario mensual</td><td>El calendario con las clases y eventos (ver <a href="#calendario">Calendario</a>).</td></tr>
                     <tr><td>Mapa (Google Maps)</td><td>Un mapa a partir de una dirección.</td></tr>
                     <tr><td>Landing · …</td><td>Las secciones de las páginas de evento (ver <a href="#plantilla">Plantilla de landing</a>).</td></tr>
@@ -501,13 +501,13 @@
         {{-- ============================================================ --}}
         <div class="capitulo">
             <h2 id="eventos">Eventos</h2>
-            <p>Los eventos especiales (retiros, charlas, celebraciones) se muestran en la página Eventos especiales y, si los destacás, en el inicio.</p>
+            <p>Los eventos especiales (retiros, charlas, celebraciones) se muestran en la página Eventos especiales y, si lo elegís en cada uno, también en el inicio, en Clases semanales y en Cursos y Retiros.</p>
 
             <h3 id="eventos-listado">El listado de eventos</h3>
             <x-manual-figura archivo="eventos" pie="El listado de eventos con sus botones." />
-            <p>Cada evento muestra su afiche, su título y su fecha. A la derecha:</p>
+            <p>Cada evento muestra su afiche, su título, su fecha y en qué otras páginas sale («También en: …»). A la derecha:</p>
             <ul>
-                <li><strong>Casita:</strong> lo destaca en la página de inicio (se pinta de celeste) o lo quita.</li>
+                <li><strong>Casita:</strong> lo muestra en la página de inicio (se pinta de celeste) o lo quita. Clases y Cursos se eligen en el formulario del evento.</li>
                 <li><strong>Ojo:</strong> lo muestra u oculta en el sitio.</li>
                 <li><strong>Ícono de plantilla:</strong> sólo en los eventos con «Link interno», abre su landing para editarla.</li>
                 <li><strong>Lápiz:</strong> edita el evento. <strong>Tacho:</strong> lo elimina.</li>
@@ -537,8 +537,10 @@
             <ul>
                 <li><strong>Imagen / afiche</strong> del evento.</li>
                 <li><strong>URL de la imagen:</strong> opcional, a dónde lleva el clic sobre el afiche. Vacía, va al mismo lugar que el botón.</li>
-                <li><strong>Visible en el sitio</strong> y <strong>Destacar en la página de inicio</strong>.</li>
+                <li><strong>Visible en el sitio</strong> y <strong>Mostrar en el calendario</strong>.</li>
+                <li><strong>Mostrarlo también en:</strong> Página de inicio, Clases semanales y Cursos y Retiros. Tildá las que correspondan: un curso especial puede ir en Cursos, y una clase abierta en Clases.</li>
             </ul>
+            <div class="nota"><p>En Clases y en Cursos los eventos salen en la sección «Listado de eventos», después de las fichas. Desde <a href="#paginas">Páginas</a> podés moverla, ponerle un título u ocultarla. Sin ningún evento elegido, no se ve en el sitio.</p></div>
 
             <h3 id="eventos-landing">El evento y su landing</h3>
             <p>La landing es una copia de la plantilla que después se edita por separado, pero algunos datos los sigue tomando del evento:</p>

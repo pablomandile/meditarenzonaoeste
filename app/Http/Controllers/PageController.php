@@ -85,6 +85,17 @@ class PageController extends Controller
     private function render(Page $page): Response
     {
         $sections = $page->sections()->visible()->orderBy('position')->get();
+        $events = $sections->contains('type', 'event_list')
+            ? Event::listedOn($page->slug)->ordered()->get()
+            : null;
+
+        // En Clases y en Cursos, sin ningún evento elegido la sección no va: el
+        // "próximamente" es para la página de eventos.
+        if ($events?->isEmpty() && isset(Event::PAGE_COLUMNS[$page->slug])) {
+            $sections = $sections->where('type', '!=', 'event_list')->values();
+            $events = null;
+        }
+
         $types = $sections->pluck('type');
 
         // Los maestr@s de "Datos recurrentes", para las fichas (su ventanita) y
@@ -116,8 +127,8 @@ class PageController extends Controller
             $props['homeEvents'] = Event::visible()->where('show_on_home', true)->ordered()->get();
         }
 
-        if ($types->contains('event_list')) {
-            $props['events'] = Event::visible()->ordered()->get();
+        if ($events !== null) {
+            $props['events'] = $events;
         }
 
         if ($types->contains('event_calendar')) {
