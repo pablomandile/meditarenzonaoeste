@@ -65,14 +65,6 @@ Route::prefix('admin')->name('admin.')->middleware(['auth'])->group(function () 
     Route::delete('tutorials/{tutorial}', [TutorialController::class, 'destroy'])->name('tutorials.destroy');
     Route::patch('tutorials/{tutorial}/move', [TutorialController::class, 'move'])->name('tutorials.move');
 
-    // El manual es una página Blade suelta (no Inertia): se abre en otra pestaña
-    // y Playwright la imprime tal cual a PDF (ver scripts/manual).
-    Route::get('manual', [ManualController::class, 'show'])->name('manual.show');
-    Route::get('manual/pdf', [ManualController::class, 'pdf'])->name('manual.pdf');
-    Route::get('manual/capturas/{file}', [ManualController::class, 'capture'])
-        ->where('file', ManualController::CAPTURE_PATTERN)
-        ->name('manual.capture');
-
     Route::get('newsletters', [NewsletterController::class, 'index'])->name('newsletters.index');
     Route::post('newsletters', [NewsletterController::class, 'store'])->name('newsletters.store');
     Route::get('newsletters/{newsletter}/edit', [NewsletterController::class, 'edit'])->name('newsletters.edit');
@@ -102,6 +94,17 @@ Route::prefix('admin')->name('admin.')->middleware(['auth'])->group(function () 
     // El cartel tal cual lo ven las visitas: con sesión iniciada el sitio público
     // no lo muestra, así que sin esta vista el dueño no puede revisarlo.
     Route::get('settings/construccion', [SettingController::class, 'construction'])->name('settings.construction');
+});
+
+// El manual se lee sin iniciar sesión, y también con el sitio "En construcción". Es
+// una página Blade suelta (no Inertia): se abre en otra pestaña y Playwright la
+// imprime tal cual a PDF (ver scripts/manual).
+Route::prefix('admin/manual')->name('admin.manual.')->group(function () {
+    Route::get('/', [ManualController::class, 'show'])->name('show');
+    Route::get('pdf', [ManualController::class, 'pdf'])->name('pdf');
+    Route::get('capturas/{file}', [ManualController::class, 'capture'])
+        ->where('file', ManualController::CAPTURE_PATTERN)
+        ->name('capture');
 });
 
 Route::get('dashboard', fn () => redirect()->route('admin.pages.index'))

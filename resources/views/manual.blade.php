@@ -289,7 +289,9 @@
 
     <main>
         <div class="barra">
-            <a href="{{ route('admin.pages.index') }}" class="boton boton--secundario">← Volver al panel</a>
+            @auth
+                <a href="{{ route('admin.pages.index') }}" class="boton boton--secundario">← Volver al panel</a>
+            @endauth
             @if ($hasPdf)
                 <a href="{{ route('admin.manual.pdf') }}" class="boton">Descargar PDF</a>
             @endif

@@ -12,8 +12,8 @@ use Symfony\Component\HttpFoundation\BinaryFileResponse;
  * sección del admin, y el mismo manual en PDF para descargar.
  *
  * Las capturas y el PDF los genera Playwright en local (npm run manual) y viven
- * en resources/manual, fuera de public/: muestran pantallas internas del panel, así
- * que sólo los ve quien inició sesión.
+ * en resources/manual. Todo es público, sin iniciar sesión: en las capturas no puede
+ * haber datos que no se quieran publicar. No se indexa en buscadores.
  */
 class ManualController extends Controller
 {
@@ -42,7 +42,7 @@ class ManualController extends Controller
 
         abort_unless(preg_match('/^'.self::CAPTURE_PATTERN.'$/', $file) && is_file($path), 404);
 
-        return response()->file($path, ['Cache-Control' => 'private, max-age=3600']);
+        return response()->file($path, ['Cache-Control' => 'private, max-age=3600', 'X-Robots-Tag' => 'noindex']);
     }
 
     public function pdf(): BinaryFileResponse
@@ -51,7 +51,7 @@ class ManualController extends Controller
 
         abort_unless(is_file($path), 404);
 
-        return response()->download($path, self::pdfName());
+        return response()->download($path, self::pdfName(), ['X-Robots-Tag' => 'noindex']);
     }
 
     /**
