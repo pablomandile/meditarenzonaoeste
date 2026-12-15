@@ -66,8 +66,8 @@ class PageController extends Controller
                 'id' => $page->id,
                 'slug' => $page->slug,
                 'title' => $page->title,
-                // La home es la raíz del sitio y se llega por el logo: nunca va en
-                // el menú, así que su nombre de menú no se ofrece para editar.
+                // La home es la raíz del sitio: en el menú va siempre primera y con el
+                // nombre fijo "Inicio" (SiteHeader), así que no se ofrece para editar.
                 'menu_label' => $page->slug === 'home' ? null : $page->menu_label,
                 'kind' => $page->kind,
                 'breadcrumbs' => $page->adminBreadcrumbs(),
@@ -124,8 +124,8 @@ class PageController extends Controller
      * del sitio y la descripción para buscadores.
      *
      * El slug no se toca acá —cambiarlo rompería los enlaces— y el orden del menú
-     * se cambia con las flechas del listado. La home nunca va en el menú, así que
-     * su nombre de menú no se acepta: dejarlo pasar la metería en la barra.
+     * se cambia con las flechas del listado. La home ya va fija en el menú como
+     * "Inicio", así que su nombre no se acepta: dejarlo pasar la repetiría.
      *
      * El límite de 500 en la descripción es el de la columna; el consejo de 160
      * vive en el formulario, porque es de los buscadores y no una restricción.
@@ -157,7 +157,7 @@ class PageController extends Controller
     /**
      * Hiding a page drops it from the nav (Page::inMenu filters by visible) and
      * makes its public URL 404. The home page is off limits: it is the site root
-     * and never shows in the nav, so hiding or moving it makes no sense.
+     * and is always first in the nav, so hiding or moving it makes no sense.
      */
     public function toggle(Page $page): RedirectResponse
     {

@@ -20,7 +20,7 @@ const props = defineProps<{ pages: PageRow[] }>();
 
 const breadcrumbs = [{ title: 'Páginas', href: '/admin/pages' }];
 
-// La home es la raíz del sitio y no figura en el menú: no se oculta ni se mueve.
+// La home es la raíz del sitio y va siempre primera en el menú: no se oculta ni se mueve.
 const isHome = (page: PageRow) => page.slug === 'home';
 const sortable = computed(() => props.pages.filter((page) => !isHome(page)));
 const isFirst = (page: PageRow) => sortable.value[0]?.id === page.id;
@@ -79,7 +79,7 @@ function move(id: number, direction: 'up' | 'down') {
                             <p class="truncate font-medium group-hover:underline">{{ page.title }}</p>
                             <p class="truncate text-sm text-muted-foreground">
                                 /{{ page.slug === 'home' ? '' : page.slug }} · {{ page.sections_count }} secciones
-                                <span v-if="!page.menu_label">· fuera del menú</span>
+                                <span v-if="!page.menu_label && !isHome(page)">· fuera del menú</span>
                             </p>
                         </Link>
 

@@ -378,7 +378,7 @@
             <h3 id="paginas-listado">El listado de páginas</h3>
             <x-manual-figura archivo="paginas" pie="El listado de páginas, con las flechas para ordenarlas y el ojo para ocultarlas." />
             <ul>
-                <li><strong>Flechas ↑ ↓:</strong> cambian el orden de la página en el menú del sitio. La página de inicio va siempre primera.</li>
+                <li><strong>Flechas ↑ ↓:</strong> cambian el orden de la página en el menú del sitio. La página de inicio va siempre primera, como «Inicio».</li>
                 <li><span class="boton-ui">Visible</span> / <span class="boton-ui">Oculta</span>: una página oculta sale del menú y su dirección deja de funcionar para las visitas.</li>
                 <li><strong>Flecha que sale del cuadro:</strong> abre la página en el sitio, en otra pestaña.</li>
                 <li>Tocá el nombre de la página para editarla.</li>

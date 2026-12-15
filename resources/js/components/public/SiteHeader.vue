@@ -5,9 +5,14 @@ import { Lock, Menu, Phone, X } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
 
 const page = usePage();
-const nav = computed(() => (page.props.nav ?? []) as { slug: string; label: string }[]);
+// "Inicio" va fijo y primero: la home no se oculta, no se mueve ni se renombra desde
+// el panel. El resto son las páginas con nombre de menú.
+const nav = computed(() => [
+    { href: '/', label: 'Inicio' },
+    ...((page.props.nav ?? []) as { slug: string; label: string }[]).map(({ slug, label }) => ({ href: `/${slug}`, label })),
+]);
 const settings = computed(() => (page.props.settings ?? {}) as Record<string, any>);
-const currentUrl = computed(() => page.url);
+const isCurrent = (href: string) => (href === '/' ? page.url.split(/[?#]/)[0] === '/' : page.url.startsWith(href));
 
 const open = ref(false);
 </script>
@@ -15,12 +20,12 @@ const open = ref(false);
 <template>
     <header class="sticky top-0 z-40 border-b border-brand-line/60 bg-white/95 backdrop-blur">
         <!--
-            Medido: con la tipografía holgada la barra necesita ~1351px (logo 202 +
-            nav 925 + teléfono 144 + espacios). Entre xl (1280) y eso, el nav entraba
-            pero envolvía cada etiqueta en dos renglones. Por eso hay un escalón
-            compacto para ese tramo y el holgado vuelve recién en min-[1400px].
+            Medido con "Inicio" y las ocho páginas de Zona Norte: con la tipografía holgada
+            la barra necesita ~1460px. Entre xl (1280) y eso, el nav entraba pero envolvía
+            cada etiqueta en dos renglones. Por eso hay un escalón compacto para ese tramo
+            y el holgado vuelve recién en min-[1480px].
         -->
-        <div class="mx-auto flex h-20 items-center justify-between gap-3 px-4 lg:px-6 min-[1400px]:gap-4">
+        <div class="mx-auto flex h-20 items-center justify-between gap-3 px-4 lg:px-6 min-[1480px]:gap-4">
             <!--
                 El logo se mide contra el alto de la barra: h-full en el enlace (el
                 contenedor tiene alto fijo) y un porcentaje en la imagen, así ocupa
@@ -29,7 +34,7 @@ const open = ref(false);
                 que en un logo apaisado son unos 35px menos de ancho.
             -->
             <Link href="/" class="flex h-full shrink-0 items-center gap-3" aria-label="Inicio">
-                <img v-if="settings.logo_path" :src="img(settings.logo_path)" alt="Logo" class="h-[75%] w-auto object-contain min-[1400px]:h-[90%]" />
+                <img v-if="settings.logo_path" :src="img(settings.logo_path)" alt="Logo" class="h-[75%] w-auto object-contain min-[1480px]:h-[90%]" />
                 <span v-else class="font-display text-xl text-brand-ink">{{ settings.site_name }}</span>
             </Link>
 
@@ -37,13 +42,13 @@ const open = ref(false);
                 whitespace-nowrap es lo que evita el renglón doble: sin él, al faltar
                 lugar cada etiqueta se parte por su espacio ("Clases / semanales").
             -->
-            <nav class="hidden items-center gap-4 xl:flex min-[1400px]:gap-6">
+            <nav class="hidden items-center gap-3 xl:flex min-[1480px]:gap-6">
                 <Link
                     v-for="item in nav"
-                    :key="item.slug"
-                    :href="`/${item.slug}`"
-                    class="whitespace-nowrap text-sm font-medium text-brand-ink transition hover:text-brand-sky min-[1400px]:text-[15px]"
-                    :class="{ 'text-brand-sky': currentUrl.startsWith(`/${item.slug}`) }"
+                    :key="item.href"
+                    :href="item.href"
+                    class="whitespace-nowrap text-sm font-medium text-brand-ink transition hover:text-brand-sky min-[1480px]:text-[15px]"
+                    :class="{ 'text-brand-sky': isCurrent(item.href) }"
                 >
                     {{ item.label }}
                 </Link>
@@ -53,7 +58,7 @@ const open = ref(false);
                 <a
                     v-if="settings.phone_display"
                     :href="settings.phone_link ?? undefined"
-                    class="hidden shrink-0 items-center gap-2 whitespace-nowrap rounded-full bg-brand-sky px-3 py-2 text-xs font-medium text-white transition hover:bg-brand-sky-dark sm:flex min-[1400px]:px-4 min-[1400px]:text-sm"
+                    class="hidden shrink-0 items-center gap-2 whitespace-nowrap rounded-full bg-brand-sky px-3 py-2 text-xs font-medium text-white transition hover:bg-brand-sky-dark sm:flex min-[1480px]:px-4 min-[1480px]:text-sm"
                 >
                     <Phone class="h-4 w-4 shrink-0" />
                     {{ settings.phone_display }}
@@ -85,8 +90,8 @@ const open = ref(false);
         <nav v-if="open" class="border-t border-brand-line/60 bg-white px-4 pb-4 xl:hidden">
             <Link
                 v-for="item in nav"
-                :key="item.slug"
-                :href="`/${item.slug}`"
+                :key="item.href"
+                :href="item.href"
                 class="block border-b border-brand-line/40 py-3 font-medium text-brand-ink hover:text-brand-sky"
                 @click="open = false"
             >
