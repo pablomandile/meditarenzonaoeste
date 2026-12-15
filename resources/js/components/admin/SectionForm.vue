@@ -1,6 +1,7 @@
 ﻿<script setup lang="ts">
 import AdminSection from '@/components/admin/AdminSection.vue';
 import CardsField from '@/components/admin/fields/CardsField.vue';
+import CardsSourceField from '@/components/admin/fields/CardsSourceField.vue';
 import CheckboxField from '@/components/admin/fields/CheckboxField.vue';
 import FaqPickerField from '@/components/admin/fields/FaqPickerField.vue';
 import ImageField from '@/components/admin/fields/ImageField.vue';
@@ -36,7 +37,7 @@ export type FieldDef = {
     group?: string;
     /** El campo se esconde mientras esta otra clave tenga valor. */
     unless?: string;
-    /** Para 'teacher': los maestr@s de "Datos recurrentes". */
+    /** Para 'teacher', los maestr@s de "Datos recurrentes"; para 'cards_source', las grillas de otras páginas. */
     choices?: { id: number; name: string }[];
 };
 
@@ -144,6 +145,14 @@ const groups = computed(() => {
                     :error="fieldError(field.key)"
                 />
 
+                <CardsSourceField
+                    v-else-if="field.type === 'cards_source'"
+                    v-model="content[field.key]"
+                    :label="field.label"
+                    :choices="field.choices ?? []"
+                    :error="fieldError(field.key)"
+                />
+
                 <CheckboxField
                     v-else-if="field.type === 'checkbox'"
                     v-model="content[field.key]"
@@ -191,6 +200,7 @@ const groups = computed(() => {
                     v-model:files="files[field.key]"
                     :label="field.label"
                     :simple="field.simple"
+                    :hint="hints?.[field.key]"
                     :error="fieldError(field.key)"
                 />
 

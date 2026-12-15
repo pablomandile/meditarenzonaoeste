@@ -10,6 +10,8 @@ namespace App\Support;
  *  - text, textarea, url, select: scalar strings stored in content JSON.
  *  - checkbox: booleano (el FormData lo manda "1"/"0").
  *  - teacher: id de un maestr@ de "Datos recurrentes" (o null).
+ *  - cards_source: id de la grilla de otra página de la que salen las tarjetas
+ *    (o null: las propias). Ver App\Support\SharedCards.
  *
  * 'unless' => 'otra_clave' esconde el campo en el formulario mientras esa otra
  * clave tenga valor (ver SectionForm.vue).
@@ -91,7 +93,8 @@ class SectionRegistry
             'label' => 'Grilla de tarjetas',
             'fields' => [
                 ['key' => 'heading', 'type' => 'text', 'label' => 'Título'],
-                ['key' => 'cards', 'type' => 'cards', 'label' => 'Tarjetas'],
+                ['key' => 'cards_from', 'type' => 'cards_source', 'label' => 'De dónde salen las tarjetas'],
+                ['key' => 'cards', 'type' => 'cards', 'label' => 'Tarjetas', 'unless' => 'cards_from'],
             ],
         ],
         'bullet_list' => [
@@ -467,6 +470,8 @@ class SectionRegistry
                 'select' => $rules["content.$key"] = ['nullable', 'string', 'in:'.implode(',', array_keys($field['options'] ?? []))],
                 'checkbox' => $rules["content.$key"] = ['nullable', 'boolean'],
                 'teacher' => $rules["content.$key"] = ['nullable', 'integer', 'exists:teachers,id'],
+                // Que se pueda elegir esa grilla lo mira UpdateSectionRequest.
+                'cards_source' => $rules["content.$key"] = ['nullable', 'integer'],
                 'image' => [
                     $rules["content.$key"] = ['nullable', 'string', 'max:500'],
                     $rules["files.$key"] = $imageRule,

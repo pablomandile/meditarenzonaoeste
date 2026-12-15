@@ -16,6 +16,7 @@
         ]],
         ['secciones', 'Editar una sección', [
             ['secciones-tipos', 'Los tipos de sección'],
+            ['secciones-tarjetas', 'Las mismas tarjetas en varias páginas'],
             ['secciones-imagenes', 'Imágenes'],
             ['secciones-fichas', 'Fichas de clase'],
         ]],
@@ -433,7 +434,7 @@
                     <tr><td>Texto con imagen</td><td>Texto e imagen lado a lado, con un enlace. Puede tomar la descripción y la foto de un maestr@ de Datos recurrentes.</td></tr>
                     <tr><td>Maestro / persona</td><td>La presentación de una persona: foto, nombre, cargo y biografía. Si elegís un maestr@ de Datos recurrentes, se usan su nombre, su foto y su descripción.</td></tr>
                     <tr><td>Información de clase</td><td>La ficha de una clase, curso o retiro (ver más abajo).</td></tr>
-                    <tr><td>Grilla de tarjetas</td><td>Tarjetas con imagen, título, texto y enlace, en columnas.</td></tr>
+                    <tr><td>Grilla de tarjetas</td><td>Tarjetas con imagen, título, texto y enlace, en columnas. Pueden salir de otra página (ver <a href="#secciones-tarjetas">Las mismas tarjetas en varias páginas</a>).</td></tr>
                     <tr><td>Lista de ítems</td><td>Un título, una introducción y una lista.</td></tr>
                     <tr><td>Galería de imágenes</td><td>Un conjunto de fotos.</td></tr>
                     <tr><td>Imagen destacada</td><td>Una imagen sola con título y texto al pie.</td></tr>
@@ -453,6 +454,14 @@
                 <li><strong>Enlaces y botones:</strong> se completan con el texto que se lee y la dirección completa (empezando con <em>https://</em>).</li>
                 <li><strong>Listas repetibles</strong> (tarjetas, ítems, planes, reseñas): con los botones del propio campo agregás, quitás y reordenás filas.</li>
             </ul>
+
+            <h3 id="secciones-tarjetas">Las mismas tarjetas en varias páginas</h3>
+            <p>Una <strong>Grilla de tarjetas</strong> puede mostrar las de otra página, para cargarlas una sola vez. En su formulario, <strong>De dónde salen las tarjetas</strong> tiene dos opciones:</p>
+            <ul>
+                <li><strong>Usar las de: …</strong> muestra las tarjetas de la página elegida y las sigue: si cambian allá, cambian acá. El título es propio de cada página.</li>
+                <li><strong>Cargarlas acá:</strong> la sección vuelve a mostrar sus propias tarjetas, que quedan guardadas aunque no se usen.</li>
+            </ul>
+            <div class="nota"><p><strong>Eventos Nacionales e Internacionales</strong> funciona así: se carga en la página de inicio, y Cursos y Retiros y Eventos especiales muestran las mismas tarjetas. Al editarla en el inicio, el formulario avisa en qué otras páginas aparece. Para eliminarla, primero hay que elegir «Cargarlas acá» en esas páginas.</p></div>
 
             <h3 id="secciones-imagenes">Imágenes</h3>
             <p>Los campos de imagen tienen tres botones:</p>

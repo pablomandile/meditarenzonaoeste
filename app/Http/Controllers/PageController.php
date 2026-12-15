@@ -11,6 +11,7 @@ use App\Models\Teacher;
 use App\Support\EventCalendar;
 use App\Support\EventLanding;
 use App\Support\Occurrences;
+use App\Support\SharedCards;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\RedirectResponse;
@@ -295,6 +296,10 @@ class PageController extends Controller
 
         if ($section->type === 'text_image') {
             $content = self::withTeacher($content, $teachers, 'heading');
+        }
+
+        if ($section->type === 'card_grid') {
+            $content = SharedCards::publish($content);
         }
 
         // Los maestr@s de la ficha que tienen descripción o foto, por el nombre

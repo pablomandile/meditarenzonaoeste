@@ -6,7 +6,7 @@ import { Label } from '@/components/ui/label';
 import { type CardItem } from '@/lib/site';
 import { ArrowDown, ArrowUp, Plus, Trash2 } from 'lucide-vue-next';
 
-defineProps<{ label: string; error?: string; simple?: boolean }>();
+defineProps<{ label: string; error?: string; simple?: boolean; hint?: string }>();
 
 const model = defineModel<CardItem[]>({ default: () => [] });
 const files = defineModel<Record<number, { image: File | null }>>('files', { default: () => ({}) });
@@ -61,7 +61,10 @@ function move(index: number, direction: -1 | 1) {
 
 <template>
     <div class="grid gap-3">
-        <Label>{{ label }}</Label>
+        <div class="grid gap-1">
+            <Label>{{ label }}</Label>
+            <p v-if="hint" class="text-xs text-muted-foreground">{{ hint }}</p>
+        </div>
 
         <div v-for="(card, i) in model" :key="i" class="grid gap-3 rounded-lg border bg-card p-4">
             <div class="flex items-center justify-between">

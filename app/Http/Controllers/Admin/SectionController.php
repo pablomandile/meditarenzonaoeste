@@ -14,6 +14,7 @@ use App\Support\ImageStorage;
 use App\Support\Occurrences;
 use App\Support\SectionImages;
 use App\Support\SectionRegistry;
+use App\Support\SharedCards;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -41,6 +42,12 @@ class SectionController extends Controller
             $content[$locationKey] = $eventLocation;
         }
 
+        // Si la grilla original ya no está, el formulario muestra las tarjetas
+        // propias, que es lo que se publica.
+        if (filled($content['cards_from'] ?? null) && ! SharedCards::choices($section)->contains('id', (int) $content['cards_from'])) {
+            $content['cards_from'] = null;
+        }
+
         $props = [
             'section' => [
                 'id' => $section->id,
@@ -50,7 +57,7 @@ class SectionController extends Controller
                 'visible' => $section->visible,
                 'content' => $content,
             ],
-            'fields' => self::formFields($section->type),
+            'fields' => self::formFields($section),
             'page' => [
                 'id' => $section->page->id,
                 'title' => $section->page->title,
@@ -88,6 +95,12 @@ class SectionController extends Controller
             ];
         }
 
+        $usedBy = SharedCards::usedBy($section);
+
+        if ($usedBy->isNotEmpty()) {
+            $props['hints'] = ['cards' => 'Estas tarjetas se muestran también en: '.$usedBy->implode(', ').'. Lo que cambies acá cambia también ahí.'];
+        }
+
         if ($section->type === 'class_info') {
             $auto = Occurrences::schedule($section->content['occurrences'] ?? []);
             $anchor = $section->content['anchor'] ?? null;
@@ -115,19 +128,32 @@ class SectionController extends Controller
     /**
      * Los campos tal como los dibuja el formulario: el de maestr@ lleva la lista
      * de "Datos recurrentes" ({id, name}, en orden alfabético; un objeto id =>
-     * nombre lo reordenaría JavaScript por id).
+     * nombre lo reordenaría JavaScript por id). El origen de las tarjetas lleva las
+     * grillas de las otras páginas, y no se ofrece si no hay ninguna para elegir.
      *
      * @return array<int, array<string, mixed>>
      */
-    private static function formFields(string $type): array
+    private static function formFields(Section $section): array
     {
-        return array_map(function (array $field) {
+        $fields = [];
+
+        foreach (SectionRegistry::fields($section->type) as $field) {
             if ($field['type'] === 'teacher') {
                 $field['choices'] = Teacher::ordered()->get(['id', 'name'])->all();
             }
 
-            return $field;
-        }, SectionRegistry::fields($type));
+            if ($field['type'] === 'cards_source') {
+                $field['choices'] = SharedCards::choices($section)->all();
+
+                if ($field['choices'] === []) {
+                    continue;
+                }
+            }
+
+            $fields[] = $field;
+        }
+
+        return $fields;
     }
 
     public function update(UpdateSectionRequest $request, Section $section): RedirectResponse
@@ -148,6 +174,7 @@ class SectionController extends Controller
                     break;
 
                 case 'teacher':
+                case 'cards_source':
                     $content[$key] = is_numeric($content[$key] ?? null) ? (int) $content[$key] : null;
                     break;
 
@@ -208,9 +235,9 @@ class SectionController extends Controller
                     ));
                     break;
 
-                // Una reseña sin texto no es nada: se descarta. El puntaje se guarda
-                // entero para que el JSON quede estable, y por defecto son 5 estrellas,
-                // que es como se venían mostrando todas.
+                    // Una reseña sin texto no es nada: se descarta. El puntaje se guarda
+                    // entero para que el JSON quede estable, y por defecto son 5 estrellas,
+                    // que es como se venían mostrando todas.
                 case 'reviews':
                     $content[$key] = array_values(array_map(fn ($review) => [
                         'quote' => self::blankToNull($review['quote'] ?? null),
@@ -246,9 +273,9 @@ class SectionController extends Controller
                     )));
                     break;
 
-                // Un día sin nombre ni actividades se descarta, y una actividad sin
-                // hora ni nombre también. Los tildes llegan como "1"/"0" del
-                // FormData y se guardan booleanos, porque "0" en JS es verdadero.
+                    // Un día sin nombre ni actividades se descarta, y una actividad sin
+                    // hora ni nombre también. Los tildes llegan como "1"/"0" del
+                    // FormData y se guardan booleanos, porque "0" en JS es verdadero.
                 case 'program_days':
                     $days = [];
                     foreach ($content[$key] ?? [] as $day) {
@@ -366,6 +393,13 @@ class SectionController extends Controller
     public function destroy(Section $section): RedirectResponse
     {
         abort_if($section->is_template, 403, 'La plantilla no se puede eliminar.');
+
+        // Sin la original, las otras páginas volverían a publicar sus tarjetas viejas.
+        $usedBy = SharedCards::usedBy($section);
+
+        if ($usedBy->isNotEmpty()) {
+            return back()->with('error', 'No se puede eliminar: sus tarjetas se muestran también en '.$usedBy->implode(', ').'. Cambialo primero ahí, en «De dónde salen las tarjetas».');
+        }
 
         SectionImages::delete($section->type, $section->content ?? []);
 

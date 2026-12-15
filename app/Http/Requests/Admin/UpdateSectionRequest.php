@@ -4,6 +4,7 @@ namespace App\Http\Requests\Admin;
 
 use App\Models\Section;
 use App\Support\SectionRegistry;
+use App\Support\SharedCards;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Validator;
 
@@ -20,12 +21,21 @@ class UpdateSectionRequest extends FormRequest
     }
 
     /**
+     * Las tarjetas sólo pueden salir de una grilla de las que ofrece el formulario.
+     *
      * El ancla tiene que ser única dentro de la página: si se repite, el navegador
      * salta a la primera que encuentra y la otra queda inalcanzable, sin avisar.
      */
     public function after(): array
     {
         return [
+            function (Validator $validator) {
+                $source = $this->input('content.cards_from');
+
+                if (filled($source) && ! SharedCards::choices($this->route('section'))->contains('id', (int) $source)) {
+                    $validator->errors()->add('content.cards_from', 'No se pueden usar las tarjetas de esa sección. Elegí otra o cargalas acá.');
+                }
+            },
             function (Validator $validator) {
                 $anchor = $this->input('content.anchor');
                 $section = $this->route('section');
