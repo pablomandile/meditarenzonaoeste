@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Http\Controllers\PageController as PublicPageController;
 use App\Models\Page;
+use App\Models\Section;
 use App\Support\EventLanding;
 use App\Support\SectionRegistry;
 use App\Support\SiteMeta;
@@ -89,15 +90,32 @@ class PageController extends Controller
                 'type_label' => SectionRegistry::label($section->type),
                 'auto' => SectionRegistry::isAuto($section->type),
                 'key' => $section->key,
-                'title' => Str::limit(
-                    str_replace("\n", ' ', $section->content['heading'] ?? $section->content['quote'] ?? $section->content['reviews'][0]['quote'] ?? ''),
-                    70,
-                ) ?: null,
+                'title' => self::sectionTitle($page, $section),
                 'position' => $section->position,
                 'visible' => $section->visible,
                 'is_template' => $section->is_template,
             ])->values(),
         ]);
+    }
+
+    /**
+     * El nombre con el que la sección figura en el listado del panel: su título.
+     *
+     * La del maestro de Clases semanales y de Cursos va con un nombre fijo. Su
+     * título es el nombre de una persona, y con un maestr@ elegido de "Datos
+     * recurrentes" queda guardado el de antes: el listado nombraba a alguien que
+     * ya no se publicaba. Es sólo el rótulo del panel; la web no cambia.
+     */
+    private static function sectionTitle(Page $page, Section $section): ?string
+    {
+        if ($section->key === 'maestro' && in_array($page->slug, ['clases-semanales', 'cursos-y-retiros'], true)) {
+            return 'Maestro principal';
+        }
+
+        return Str::limit(
+            str_replace("\n", ' ', $section->content['heading'] ?? $section->content['quote'] ?? $section->content['reviews'][0]['quote'] ?? ''),
+            70,
+        ) ?: null;
     }
 
     /**

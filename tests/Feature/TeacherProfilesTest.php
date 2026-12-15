@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Page;
 use App\Models\Section;
 use App\Models\Teacher;
 use App\Models\User;
@@ -263,6 +264,31 @@ class TeacherProfilesTest extends TestCase
 
         // Y la página se ve igual que antes.
         $this->assertSame('Guenla Dekyong', $this->publicContent('quienes-somos', $directora->id)['name']);
+    }
+
+    public function test_the_panel_lists_the_main_teacher_section_with_a_generic_name(): void
+    {
+        $clases = Page::where('slug', 'clases-semanales')->firstOrFail();
+        $section = $clases->sections()->where('key', 'maestro')->firstOrFail();
+        $section->update(['content' => [...$section->content, 'heading' => 'Ana Pérez']]);
+
+        $cursos = Page::firstOrCreate(['slug' => 'cursos-y-retiros'], ['title' => 'Cursos y retiros']);
+        $cursos->sections()->updateOrCreate(['key' => 'maestro'], ['type' => 'text_image', 'content' => ['heading' => 'Ana Pérez']]);
+
+        $otra = Page::where('slug', 'eventos-especiales')->firstOrFail();
+        $otra->sections()->where('key', 'maestro')->firstOrFail()->update(['content' => ['heading' => 'Ana Pérez']]);
+
+        $admin = $this->admin();
+        $titulo = fn (Page $page) => collect(
+            $this->actingAs($admin)->get("/admin/pages/{$page->id}")->assertOk()->viewData('page')['props']['sections'],
+        )->firstWhere('key', 'maestro')['title'];
+
+        $this->assertSame('Maestro principal', $titulo($clases));
+        $this->assertSame('Maestro principal', $titulo($cursos));
+        $this->assertSame('Ana Pérez', $titulo($otra));
+
+        // Es sólo el rótulo del panel: la web sigue publicando el nombre.
+        $this->assertSame('Ana Pérez', $this->publicContent('clases-semanales', $section->id)['heading']);
     }
 
     public function test_names_match_without_accents_like_mysql_does(): void
