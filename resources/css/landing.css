@@ -481,13 +481,13 @@
     margin-bottom: 4px !important;
 }
 .lp-price {
-    font-size: 43px;
+    font-size: 21.5px;
     line-height: 1.3;
     color: var(--lp-ink);
     font-weight: 500;
 }
 .lp-price-later {
-    font-size: 30px;
+    font-size: 15px;
 }
 .lp-price-divider {
     height: 1px;
