@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import ClassInfoSection from '@/components/public/sections/ClassInfoSection.vue';
 import { img, isInternal, mapsUrl, paragraphs, type EventData, type SectionData } from '@/lib/site';
 import { Link } from '@inertiajs/vue3';
 import { Calendar, Clock, MapPin, Ticket } from 'lucide-vue-next';
@@ -7,10 +8,51 @@ import { computed } from 'vue';
 const props = defineProps<{ section: SectionData; events?: EventData[] }>();
 
 const list = computed(() => props.events ?? []);
+
+/**
+ * En Clases semanales y en Cursos y Retiros el evento usa la misma ficha que las
+ * clases: no pasa el alto del afiche, y la descripción que no entra se resuelve
+ * con el modo elegido en Ajustes del sitio (ver ClassInfoSection).
+ */
+const cards = computed<SectionData[]>(() =>
+    props.section.content.as_cards
+        ? list.value.map((event) => ({
+              id: event.id,
+              type: 'class_info',
+              key: `evento-${event.id}`,
+              content: {
+                  heading: event.title,
+                  body: event.description,
+                  schedule: event.date_label,
+                  location: event.location,
+                  price: event.price,
+                  image: event.image_path,
+                  image_url: event.image_url,
+                  cta_label: event.cta_label,
+                  cta_url: event.cta_url,
+                  // Un botón sin dirección es un aviso ("Inscripción próximamente").
+                  cta_soon: !event.cta_url,
+              },
+          }))
+        : [],
+);
 </script>
 
 <template>
-    <section>
+    <section v-if="cards.length">
+        <h2
+            v-if="section.content.heading"
+            class="mx-auto mb-14 max-w-6xl px-4 text-center font-heading text-3xl font-light text-brand-sky md:text-[35px]"
+        >
+            {{ section.content.heading }}
+        </h2>
+
+        <div class="space-y-[var(--section-gap)]">
+            <ClassInfoSection v-for="card in cards" :key="card.id" :section="card" />
+        </div>
+    </section>
+
+    <section v-else>
         <div class="mx-auto max-w-6xl space-y-14 px-4">
             <h2 v-if="section.content.heading" class="text-center font-heading text-3xl font-light text-brand-sky md:text-[35px]">
                 {{ section.content.heading }}

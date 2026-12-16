@@ -120,7 +120,12 @@ class PageController extends Controller
                     'id' => $section->id,
                     'type' => $section->type,
                     'key' => $section->key,
-                    'content' => self::content($section, $teachers),
+                    'content' => [
+                        ...self::content($section, $teachers),
+                        // En Clases y en Cursos los eventos se dibujan como las fichas
+                        // de al lado; en la página de eventos, con todo su detalle.
+                        ...($section->type === 'event_list' ? ['as_cards' => isset(Event::PAGE_COLUMNS[$page->slug])] : []),
+                    ],
                 ])->values(),
         ];
 

@@ -87,6 +87,18 @@ class EventPagesTest extends TestCase
         );
     }
 
+    public function test_the_event_is_drawn_as_a_class_card_except_in_the_events_page(): void
+    {
+        Event::create(['title' => 'En todas', 'visible' => true, 'show_on_classes' => true, 'show_on_courses' => true]);
+
+        foreach (['/clases-semanales' => true, '/cursos-y-retiros' => true, '/eventos-especiales' => false] as $path => $asCards) {
+            $this->get($path)->assertOk()->assertInertia(function (AssertableInertia $page) use ($path, $asCards) {
+                $section = collect($page->toArray()['props']['sections'])->firstWhere('type', 'event_list');
+                $this->assertSame($asCards, $section['content']['as_cards'], $path);
+            });
+        }
+    }
+
     public function test_without_chosen_events_the_section_is_not_published(): void
     {
         Event::create(['title' => 'Sólo en eventos', 'visible' => true]);

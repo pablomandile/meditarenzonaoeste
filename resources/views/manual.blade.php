@@ -550,6 +550,7 @@
                 <li><strong>Mostrarlo también en:</strong> Página de inicio, Clases semanales y Cursos y Retiros. Tildá las que correspondan: un curso especial puede ir en Cursos, y una clase abierta en Clases.</li>
             </ul>
             <div class="nota"><p>En Clases y en Cursos los eventos salen en la sección «Listado de eventos», después de las fichas. Desde <a href="#paginas">Páginas</a> podés moverla, ponerle un título u ocultarla. Sin ningún evento elegido, no se ve en el sitio.</p></div>
+            <div class="nota"><p>En esas dos páginas el evento se ve como una ficha de clase, del alto del afiche. Si la descripción es larga, en la computadora se resuelve como en las fichas, según lo elegido en <a href="#ajustes-fichas">Ajustes del sitio</a> (si ahí elige cada ficha, se corta con «más…»). En la página Eventos especiales se ve completa.</p></div>
 
             <h3 id="eventos-landing">El evento y su landing</h3>
             <p>La landing es una copia de la plantilla que después se edita por separado, pero algunos datos los sigue tomando del evento:</p>
@@ -724,7 +725,7 @@
 
             <h3 id="ajustes-fichas">Descripción de las fichas de clase</h3>
             <x-manual-figura archivo="ajustes-fichas" />
-            <p>Qué pasa con una descripción que no entra junto al afiche en la computadora (en el celular siempre se ve completa). Si elegís un modo, vale para todas las fichas:</p>
+            <p>Qué pasa con una descripción que no entra junto al afiche en la computadora (en el celular siempre se ve completa). Si elegís un modo, vale para todas las fichas, y también para los eventos que se muestran en Clases semanales y en Cursos y Retiros:</p>
             <ul>
                 <li><strong>Que elija cada ficha:</strong> se respeta lo elegido en cada una.</li>
                 <li><strong>Cortada, con «más…»:</strong> se ve lo que entra y «más…» despliega el resto.</li>

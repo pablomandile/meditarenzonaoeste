@@ -69,6 +69,26 @@ const backLabel = computed(() => {
     return 'clases del ciclo';
 });
 
+/**
+ * A dónde lleva el afiche, si lleva a algún lado (los eventos pueden tener una URL
+ * de imagen). Con dorso, el clic lo da vuelta y no hay enlace.
+ */
+const imageUrl = computed<string | null>(() => (hasBack.value ? null : props.section.content.image_url || null));
+
+const posterTag = computed(() => {
+    if (hasBack.value) return 'button';
+    if (!imageUrl.value) return 'div';
+
+    return isInternal(imageUrl.value) ? Link : 'a';
+});
+
+const posterAttrs = computed(() => {
+    if (hasBack.value) return { type: 'button', 'aria-expanded': flipped.value, 'aria-label': `Ver ${backLabel.value}` };
+    if (!imageUrl.value) return {};
+
+    return isInternal(imageUrl.value) ? { href: imageUrl.value } : { href: imageUrl.value, target: '_blank', rel: 'noopener' };
+});
+
 const expanded = ref(false);
 const body = ref<HTMLElement>();
 const clipped = ref(false);
@@ -129,8 +149,8 @@ watch(expanded, () => nextTick(measure));
                             :class="flipped ? '[transform:rotateY(180deg)]' : ''"
                         >
                             <component
-                                :is="hasBack ? 'button' : 'div'"
-                                v-bind="hasBack ? { type: 'button', 'aria-expanded': flipped, 'aria-label': `Ver ${backLabel}` } : {}"
+                                :is="posterTag"
+                                v-bind="posterAttrs"
                                 class="relative block w-full [backface-visibility:hidden]"
                                 :class="hasBack ? 'group/flip cursor-pointer' : ''"
                                 @click="hasBack && (flipped = true)"
@@ -352,6 +372,14 @@ watch(expanded, () => nextTick(measure));
                             >
                                 {{ section.content.cta_label }}
                             </a>
+                        </div>
+
+                        <div v-else-if="section.content.cta_label && section.content.cta_soon" class="mt-7 shrink-0">
+                            <span
+                                class="inline-flex items-center gap-2 rounded-full bg-brand-line/50 px-6 py-2.5 text-sm font-medium uppercase tracking-wide text-brand-muted"
+                            >
+                                <Clock class="h-4 w-4" /> {{ section.content.cta_label }}
+                            </span>
                         </div>
                     </div>
                 </div>
