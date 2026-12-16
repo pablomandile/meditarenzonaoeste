@@ -66,7 +66,11 @@ class PopupController extends Controller
         // Contenido nuevo, versión nueva: a quien había cerrado el anterior le vuelve a aparecer.
         Setting::set('popup_version', (string) now()->timestamp);
 
-        return back()->with('success', 'Pop-up guardado.');
+        // Apagado también se guarda, para prepararlo antes; pero se avisa, porque un
+        // "guardado" a secas se lee como "publicado".
+        return back()->with('success', $request->boolean('enabled')
+            ? 'Pop-up guardado.'
+            : 'Pop-up guardado, pero está apagado: no le aparece a nadie.');
     }
 
     /** @return array<string, mixed> */

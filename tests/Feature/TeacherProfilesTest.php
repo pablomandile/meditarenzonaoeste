@@ -6,6 +6,7 @@ use App\Models\Page;
 use App\Models\Section;
 use App\Models\Teacher;
 use App\Models\User;
+use App\Support\EventLanding;
 use App\Support\MediaLibrary;
 use Database\Seeders\ContentSeeder;
 use Database\Seeders\MaestrosPerfilesSeeder;
@@ -289,6 +290,35 @@ class TeacherProfilesTest extends TestCase
 
         // Es sólo el rótulo del panel: la web sigue publicando el nombre.
         $this->assertSame('Ana Pérez', $this->publicContent('clases-semanales', $section->id)['heading']);
+    }
+
+    public function test_the_panel_lists_the_landing_teachers_with_the_name_that_is_published(): void
+    {
+        $template = EventLanding::template();
+        $section = $template->sections()->where('type', 'landing_teacher')->firstOrFail();
+        $teacher = Teacher::create(['name' => 'Lorena Britez']);
+
+        // Dos secciones con el mismo nombre guardado: la segunda se clonó de la
+        // primera y después eligió a otra persona en "Datos recurrentes".
+        $section->update(['content' => ['heading' => 'Maria Florencia Kais']]);
+        $crear = fn (string $key, array $content) => $template->sections()->create([
+            'type' => 'landing_teacher', 'key' => $key, 'position' => 99, 'visible' => true, 'content' => $content,
+        ]);
+        $elegida = $crear('maestro-2', ['heading' => 'Maria Florencia Kais', 'teacher_id' => $teacher->id]);
+        $vacia = $crear('maestro-3', ['heading' => null]);
+
+        $admin = $this->admin();
+        $titulo = fn (Section $section) => collect(
+            $this->actingAs($admin)->get('/admin/landing-eventos/plantilla')->assertOk()->viewData('page')['props']['sections'],
+        )->firstWhere('id', $section->id)['title'];
+
+        $this->assertSame('Maestro del evento · Maria Florencia Kais', $titulo($section));
+        $this->assertSame('Maestro del evento · Lorena Britez', $titulo($elegida));
+        $this->assertSame('Maestro del evento', $titulo($vacia));
+
+        // Borrada de la lista, la web vuelve a lo guardado y el panel también.
+        $teacher->delete();
+        $this->assertSame('Maestro del evento · Maria Florencia Kais', $titulo($elegida));
     }
 
     public function test_names_match_without_accents_like_mysql_does(): void

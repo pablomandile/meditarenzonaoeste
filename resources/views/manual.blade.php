@@ -579,7 +579,7 @@
                     <tr><td>Imagen y texto</td><td>Una imagen a un costado y texto al otro.</td></tr>
                     <tr><td>Frase</td><td>Una cita destacada con su autor.</td></tr>
                     <tr><td>Lista con tildes</td><td>Una lista de lo que incluye o para quién es.</td></tr>
-                    <tr><td>Maestro</td><td>La foto (se recorta vertical), el nombre y la biografía de quien enseña. Elegí el maestr@ en el select de Datos recurrentes: el nombre, la foto y la biografía salen de ahí, y en el formulario quedan sólo la línea superior y el select. Con «Ninguno» se cargan a mano.</td></tr>
+                    <tr><td>Maestro</td><td>La foto (se recorta vertical), el nombre y la biografía de quien enseña. Elegí el maestr@ en el select de Datos recurrentes: el nombre, la foto y la biografía salen de ahí, y en el formulario quedan sólo la línea superior y el select. Con «Ninguno» se cargan a mano. En el listado figura como «Maestro del evento» seguido del nombre que se publica, para distinguirlas si hay más de una.</td></tr>
                     <tr><td>Programa</td><td>El cronograma, día por día.</td></tr>
                     <tr><td>Reserva</td><td>Los precios, el botón de inscripción y la tarjeta del lugar con su mapa. El lugar se elige de Datos recurrentes (o se escribe otro) y sigue al del evento. Sin precios cargados, se publica el Precio del evento.</td></tr>
                 </tbody>
@@ -671,7 +671,7 @@
             <p>Una ventana que aparece al entrar a la portada del sitio, para anunciar algo importante.</p>
             <x-manual-figura archivo="popup" pie="La configuración del pop-up: estado, cuántas veces se muestra y contenido." />
             <h4>Estado</h4>
-            <p><strong>Apagado</strong> (la portada se ve como siempre) o <strong>Encendido</strong> (las visitas ven el pop-up al entrar).</p>
+            <p><strong>Apagado</strong> (la portada se ve como siempre) o <strong>Encendido</strong> (las visitas ven el pop-up al entrar). Apagado lo podés preparar y guardar igual, pero no le aparece a nadie hasta que lo enciendas: el panel te lo avisa.</p>
             <h4>Cuántas veces se muestra</h4>
             <ul>
                 <li><strong>Mostrar 1 vez:</strong> cada persona lo ve una sola vez, aunque no lo cierre.</li>

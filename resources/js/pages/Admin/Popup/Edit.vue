@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import AdminLayout from '@/layouts/AdminLayout.vue';
 import { Head, Link, useForm } from '@inertiajs/vue3';
-import { CalendarDays, Check, ImageIcon, LoaderCircle, Power, Repeat } from 'lucide-vue-next';
+import { CalendarDays, Check, ImageIcon, LoaderCircle, Power, Repeat, TriangleAlert } from 'lucide-vue-next';
 
 type PopupValues = {
     enabled: boolean;
@@ -186,6 +186,16 @@ const cardClass = (active: boolean) => (active ? 'border-primary ring-1 ring-pri
                         <p v-if="form.errors.text" class="text-sm text-red-600">{{ form.errors.text }}</p>
                     </div>
                 </AdminSection>
+
+                <!-- Junto al botón: el Estado queda arriba, fuera de la vista cuando se guarda. -->
+                <div
+                    v-if="!form.enabled"
+                    class="flex items-start gap-2 rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900"
+                    role="status"
+                >
+                    <TriangleAlert class="mt-0.5 h-4 w-4 shrink-0" />
+                    <span>El pop-up está apagado: no le aparece a nadie. Para publicarlo, elegí «Encendido» en Estado.</span>
+                </div>
 
                 <div>
                     <Button type="submit" :disabled="form.processing">

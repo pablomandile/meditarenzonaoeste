@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Controllers\PageController as PublicPageController;
 use App\Models\Page;
 use App\Models\Section;
+use App\Models\Teacher;
 use App\Support\EventLanding;
 use App\Support\SectionRegistry;
 use App\Support\SiteMeta;
@@ -60,6 +61,7 @@ class PageController extends Controller
     private function sectionsScreen(Page $page): Response
     {
         $event = $page->kind === Page::KIND_EVENT_LANDING ? $page->event : null;
+        $teachers = $page->sections->contains('type', 'landing_teacher') ? Teacher::pluck('name', 'id')->all() : [];
 
         return Inertia::render('Admin/Pages/Show', [
             'page' => [
@@ -90,7 +92,7 @@ class PageController extends Controller
                 'type_label' => SectionRegistry::label($section->type),
                 'auto' => SectionRegistry::isAuto($section->type),
                 'key' => $section->key,
-                'title' => self::sectionTitle($page, $section),
+                'title' => self::sectionTitle($page, $section, $teachers),
                 'position' => $section->position,
                 'visible' => $section->visible,
                 'is_template' => $section->is_template,
@@ -105,9 +107,21 @@ class PageController extends Controller
      * título es el nombre de una persona, y con un maestr@ elegido de "Datos
      * recurrentes" queda guardado el de antes: el listado nombraba a alguien que
      * ya no se publicaba. Es sólo el rótulo del panel; la web no cambia.
+     *
+     * En las landings puede haber más de un maestr@, así que al rótulo lo sigue el
+     * nombre que se publica: el de la lista si hay uno elegido, y si no el escrito
+     * en la sección (la misma regla que PageController::withTeacher).
+     *
+     * @param  array<int, string>  $teachers  id => nombre
      */
-    private static function sectionTitle(Page $page, Section $section): ?string
+    private static function sectionTitle(Page $page, Section $section, array $teachers = []): ?string
     {
+        if ($section->type === 'landing_teacher') {
+            $name = $teachers[$section->content['teacher_id'] ?? null] ?? $section->content['heading'] ?? null;
+
+            return Str::limit(filled($name) ? 'Maestro del evento · '.$name : 'Maestro del evento', 70);
+        }
+
         if ($section->key === 'maestro' && in_array($page->slug, ['clases-semanales', 'cursos-y-retiros'], true)) {
             return 'Maestro principal';
         }
