@@ -445,6 +445,15 @@ return [
                 ],
             ],
             [
+                'type' => 'hero',
+                'key' => 'banner',
+                'content' => [
+                    'image' => 'abonos/banner-zona-norte.jpg',
+                    'heading' => null,
+                    'subheading' => null,
+                ],
+            ],
+            [
                 'type' => 'class_info',
                 'key' => 'oferta-miercoles-jueves',
                 'content' => [
@@ -754,6 +763,15 @@ return [
         'menu_order' => 6,
         'meta_description' => 'Abono mensual: acceso a todas las clases del mes y descuentos. Tres tarjetas: Clases, Corazón y Benefactor.',
         'sections' => [
+            [
+                'type' => 'page_header',
+                'key' => 'titulo',
+                'content' => [
+                    'heading' => 'ABONOS',
+                    'intro' => null,
+                    'style' => 'sky',
+                ],
+            ],
             [
                 'type' => 'hero',
                 'key' => 'banner',

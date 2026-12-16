@@ -102,7 +102,7 @@ class FreeClassesTest extends TestCase
 
         // Va después de las dos fichas propias de Gratis, donde está el bloque.
         $own = [$this->ficha('gratis', 'oferta-miercoles-jueves')->id, $this->ficha('gratis', 'oferta-sabados')->id];
-        $this->assertSame([...$own, $ficha->id], array_slice($ids, 1, 3));
+        $this->assertSame([...$own, $ficha->id], array_slice($ids, 2, 3));
 
         // Editar el original cambia lo que se ve en Gratis.
         $ficha->update(['content' => [...$ficha->fresh()->content, 'heading' => 'Título nuevo']]);
@@ -212,7 +212,7 @@ class FreeClassesTest extends TestCase
         $this->seed(GratisEspejoSeeder::class);
 
         $keys = Section::where('page_id', $gratis->id)->orderBy('position')->pluck('key')->all();
-        $this->assertSame(['titulo', 'oferta-miercoles-jueves', 'gratuitas-de-otras-paginas'], array_slice($keys, 0, 3));
+        $this->assertSame(['titulo', 'banner', 'oferta-miercoles-jueves', 'gratuitas-de-otras-paginas'], array_slice($keys, 0, 4));
         // Las posiciones quedan seguidas.
         $this->assertSame(range(1, count($keys)), Section::where('page_id', $gratis->id)->orderBy('position')->pluck('position')->all());
 
@@ -220,7 +220,7 @@ class FreeClassesTest extends TestCase
         $ficha = $this->ficha();
         $this->markFree($ficha);
         $ids = array_column($this->gratisSections(), 'id');
-        $this->assertSame([$this->ficha('gratis', 'titulo')->id, $this->ficha('gratis', 'oferta-miercoles-jueves')->id, $ficha->id], array_slice($ids, 0, 3));
+        $this->assertSame([$this->ficha('gratis', 'titulo')->id, $this->ficha('gratis', 'banner')->id, $this->ficha('gratis', 'oferta-miercoles-jueves')->id, $ficha->id], array_slice($ids, 0, 4));
 
         // Repetirlo no cambia nada.
         $this->seed(GratisEspejoSeeder::class);

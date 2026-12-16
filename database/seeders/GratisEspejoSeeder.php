@@ -51,9 +51,9 @@ class GratisEspejoSeeder extends Seeder
         $headerIndex = $rest->search(fn (Section $s) => $s->type === 'page_header');
 
         // Después de la última ficha propia que sigue al título (las de Gratis y
-        // las espejadas quedan juntas); sin fichas, justo debajo del título.
+        // las espejadas quedan juntas); sin fichas, debajo del título y la portada.
         $after = $headerIndex;
-        for ($i = $headerIndex + 1; $i < $rest->count() && $rest[$i]->type === 'class_info'; $i++) {
+        for ($i = $headerIndex + 1; $i < $rest->count() && in_array($rest[$i]->type, ['hero', 'class_info'], true); $i++) {
             $after = $i;
         }
 
