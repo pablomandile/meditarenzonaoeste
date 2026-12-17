@@ -5,20 +5,23 @@ import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import AdminLayout from '@/layouts/AdminLayout.vue';
 import { Head, Link, useForm } from '@inertiajs/vue3';
-import { CalendarDays, Check, ImageIcon, LoaderCircle, Power, Repeat, TriangleAlert } from 'lucide-vue-next';
+import { CalendarDays, Check, GraduationCap, ImageIcon, LoaderCircle, Power, Repeat, TriangleAlert } from 'lucide-vue-next';
+import { computed } from 'vue';
 
 type PopupValues = {
     enabled: boolean;
     mode: 'once' | 'until_dismissed';
-    kind: 'image' | 'event';
+    kind: 'image' | 'event' | 'class';
     text: string | null;
     event_id: number | null;
+    section_id: number | null;
     image_path: string | null;
 };
 
 const props = defineProps<{
     popup: PopupValues;
     events: { id: number; title: string; date_label: string | null }[];
+    classes: { id: number; title: string; when: string | null; group: string }[];
 }>();
 
 const breadcrumbs = [{ title: 'Mensaje Pop-up', href: '/admin/popup' }];
@@ -29,9 +32,23 @@ const form = useForm({
     kind: props.popup.kind,
     text: props.popup.text ?? '',
     event_id: props.popup.event_id,
+    section_id: props.popup.section_id,
     image_path: props.popup.image_path,
     files: { image: null } as { image: File | null },
 });
+
+/** Las fichas en un grupo por página, en el orden en que llegan (el del menú). */
+const classGroups = computed(() => {
+    const groups = new Map<string, typeof props.classes>();
+    for (const item of props.classes) groups.set(item.group, [...(groups.get(item.group) ?? []), item]);
+    return [...groups];
+});
+
+/** La guardada terminó, se ocultó o se borró: no está en la lista y el pop-up no sale. */
+const classExpired = computed(() => form.section_id !== null && !props.classes.some((item) => item.id === form.section_id));
+
+/** Un <option> va en un renglón; el título y el horario pueden tener varios. */
+const oneLine = (text: string) => text.replace(/\s+/g, ' ').trim();
 
 function submit() {
     form.transform((data) => {
@@ -68,6 +85,7 @@ const modos = [
 const tipos = [
     { value: 'image', icon: ImageIcon, name: 'Imagen y texto', note: 'Una imagen tuya con un texto opcional.' },
     { value: 'event', icon: CalendarDays, name: 'Evento especial', note: 'Uno de los eventos cargados, con su imagen y su botón.' },
+    { value: 'class', icon: GraduationCap, name: 'Clase, curso o retiro', note: 'Una de las fichas cargadas, con su imagen y su botón.' },
 ] as const;
 
 const cardClass = (active: boolean) => (active ? 'border-primary ring-1 ring-primary' : 'border-input');
@@ -126,7 +144,7 @@ const cardClass = (active: boolean) => (active ? 'border-primary ring-1 ring-pri
                 </AdminSection>
 
                 <AdminSection title="Contenido" :icon="ImageIcon">
-                    <div class="grid gap-3 sm:grid-cols-2">
+                    <div class="grid gap-3 sm:grid-cols-3">
                         <button
                             v-for="tipo in tipos"
                             :key="tipo.value"
@@ -154,7 +172,7 @@ const cardClass = (active: boolean) => (active ? 'border-primary ring-1 ring-pri
                         :error="form.errors['files.image' as keyof typeof form.errors]"
                     />
 
-                    <div v-else class="grid gap-2">
+                    <div v-else-if="form.kind === 'event'" class="grid gap-2">
                         <Label for="popup_event">Evento</Label>
                         <select
                             id="popup_event"
@@ -172,6 +190,32 @@ const cardClass = (active: boolean) => (active ? 'border-primary ring-1 ring-pri
                             <Link :href="route('admin.events.index')" class="underline underline-offset-2">Ir a Eventos</Link>
                         </p>
                         <p v-if="form.errors.event_id" class="text-sm text-red-600">{{ form.errors.event_id }}</p>
+                    </div>
+
+                    <div v-else class="grid gap-2">
+                        <Label for="popup_class">Clase, curso o retiro</Label>
+                        <select
+                            id="popup_class"
+                            v-model="form.section_id"
+                            class="flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm shadow-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                        >
+                            <option :value="null" disabled>Elegí una clase, un curso o un retiro…</option>
+                            <option v-if="classExpired" :value="form.section_id" disabled>La que estaba elegida ya no está disponible</option>
+                            <optgroup v-for="[group, items] in classGroups" :key="group" :label="group">
+                                <option v-for="item in items" :key="item.id" :value="item.id">
+                                    {{ oneLine(item.title) }}{{ item.when ? ` — ${oneLine(item.when)}` : '' }}
+                                </option>
+                            </optgroup>
+                        </select>
+                        <p v-if="classExpired" class="text-sm text-amber-700">
+                            La ficha que estaba elegida terminó o dejó de publicarse, así que el pop-up no le aparece a nadie. Elegí otra.
+                        </p>
+                        <p class="text-xs text-muted-foreground">
+                            Se muestra con su imagen, su horario y su botón; al tocar la imagen se va a la ficha. Solo aparecen las fichas visibles
+                            que no terminaron; pasada la última fecha, o si la ocultás, el pop-up deja de salir.
+                            <Link :href="route('admin.pages.index')" class="underline underline-offset-2">Ir a Páginas</Link>
+                        </p>
+                        <p v-if="form.errors.section_id" class="text-sm text-red-600">{{ form.errors.section_id }}</p>
                     </div>
 
                     <div class="grid gap-2">

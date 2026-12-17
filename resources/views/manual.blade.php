@@ -682,6 +682,7 @@
             <ul>
                 <li><strong>Imagen y texto:</strong> una imagen tuya con un texto opcional.</li>
                 <li><strong>Evento especial:</strong> uno de los eventos cargados, con su imagen, su fecha y su botón. Sólo se ofrecen los eventos visibles; si lo ocultás después, el pop-up deja de salir.</li>
+                <li><strong>Clase, curso o retiro:</strong> una de las fichas de las páginas (Clases semanales, Cursos y Retiros…), con su imagen, su horario y su botón; al tocar la imagen se va a la ficha. Lo que cambies en la ficha se ve también en el pop-up. Sólo se ofrecen las fichas visibles que no terminaron: pasada la última fecha, o si la ocultás, el pop-up deja de salir solo.</li>
             </ul>
             <p>Los cambios se aplican con <span class="boton-ui">Guardar pop-up</span>.</p>
             <div class="nota"><p>Cada vez que guardás, el pop-up vuelve a aparecerle también a quien ya lo había cerrado.</p></div>

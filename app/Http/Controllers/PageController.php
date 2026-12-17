@@ -11,6 +11,7 @@ use App\Models\Teacher;
 use App\Support\EventCalendar;
 use App\Support\EventLanding;
 use App\Support\Occurrences;
+use App\Support\PopupContent;
 use App\Support\SharedCards;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Collection;
@@ -161,8 +162,9 @@ class PageController extends Controller
     }
 
     /**
-     * Lo que necesita SitePopup.vue, o null si está apagado o si el evento elegido
-     * ya no se publica: un pop-up que lleva a un evento oculto no tiene sentido.
+     * Lo que necesita SitePopup.vue, o null si está apagado o si lo elegido ya no
+     * se publica: un pop-up que lleva a un evento oculto, o a un curso que terminó,
+     * no tiene sentido.
      *
      * @return array<string, mixed>|null
      */
@@ -173,7 +175,7 @@ class PageController extends Controller
         }
 
         $kind = Setting::get('popup_kind', 'image');
-        $event = null;
+        $item = null;
 
         if ($kind === 'event') {
             $event = Event::visible()->find(Setting::get('popup_event_id'));
@@ -181,6 +183,16 @@ class PageController extends Controller
             if (! $event) {
                 return null;
             }
+
+            $item = PopupContent::fromEvent($event);
+        } elseif ($kind === 'class') {
+            $class = PopupContent::findClass(Setting::get('popup_section_id'));
+
+            if (! $class) {
+                return null;
+            }
+
+            $item = PopupContent::fromClass($class);
         } elseif (! Setting::get('popup_image_path')) {
             return null;
         }
@@ -191,7 +203,7 @@ class PageController extends Controller
             'kind' => $kind,
             'text' => Setting::get('popup_text'),
             'image_path' => Setting::get('popup_image_path'),
-            'event' => $event,
+            'item' => $item,
         ];
     }
 

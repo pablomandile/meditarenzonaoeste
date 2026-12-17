@@ -82,7 +82,12 @@ await conSesion(async (page) => {
     if (newsletterHref) await pantalla(page, newsletterHref, 'newsletter-editar', { fullPage: true });
 
     await pantalla(page, '/admin/faqs', 'faqs');
-    await pantalla(page, '/admin/popup', 'popup', { fullPage: true });
+    // Con una ficha elegida, que es lo que hay que explicar. Se elige y no se guarda.
+    await ir(page, '/admin/popup');
+    await page.getByRole('button', { name: /^Clase, curso o retiro/ }).click();
+    const fichas = page.locator('#popup_class');
+    if ((await fichas.locator('option').count()) > 1) await fichas.selectOption({ index: 1 });
+    await guardar(page, 'popup', { fullPage: true });
     await pantalla(page, '/admin/datos-recurrentes', 'datos-recurrentes');
     await pantalla(page, '/admin/tutorials', 'tutoriales');
 

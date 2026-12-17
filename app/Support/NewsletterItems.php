@@ -43,7 +43,7 @@ class NewsletterItems
                 'kind' => 'section',
                 'id' => $section->id,
                 'title' => $section->content['heading'] ?? '(sin título)',
-                'hint' => self::sectionWhen($section->content ?? []) ?? '',
+                'hint' => Section::publishedSchedule($section->content ?? []) ?? '',
                 'group' => $section->page->menu_label ?? $section->page->title,
             ])
             ->values()
@@ -164,11 +164,11 @@ class NewsletterItems
             'teachers' => self::teachers($content['teachers'] ?? null),
             'body' => (string) ($content['body'] ?? ''),
             'image' => self::imageUrl($content['image'] ?? null),
-            'when' => self::sectionWhen($content),
+            'when' => Section::publishedSchedule($content),
             'location' => self::text($content['location'] ?? null),
             'price' => self::text(Section::publishedPrice($content)),
             'cta_label' => self::text($content['cta_label'] ?? null) ?? 'Ver más',
-            'cta_url' => self::link($content['cta_url'] ?? null) ?? self::sectionUrl($section),
+            'cta_url' => self::link($content['cta_url'] ?? null) ?? url($section->publicPath()),
         ];
     }
 
@@ -194,31 +194,6 @@ class NewsletterItems
                 ?? self::link($event->image_url)
                 ?? url('/eventos-especiales'),
         ];
-    }
-
-    /**
-     * El horario de una ficha: el texto escrito a mano y, si está vacío, el que se
-     * arma con las fechas del calendario. El mismo orden que usa la página pública.
-     *
-     * @param  array<string, mixed>  $content
-     */
-    private static function sectionWhen(array $content): ?string
-    {
-        return filled($content['schedule'] ?? null)
-            ? trim((string) $content['schedule'])
-            : Occurrences::schedule($content['occurrences'] ?? []);
-    }
-
-    /** El enlace a la ficha dentro del sitio, con su ancla si la tiene. */
-    private static function sectionUrl(Section $section): string
-    {
-        $slug = $section->page->slug ?? 'home';
-        $path = $slug === 'home' ? '/' : '/'.$slug;
-        $anchor = $section->content['anchor'] ?? null;
-
-        // Sin barra antes del #, como el resto del sitio: con ella la redirección se
-        // come el fragmento (está explicado en el README).
-        return url($path).(filled($anchor) ? '#'.$anchor : '');
     }
 
     /**

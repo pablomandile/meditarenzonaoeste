@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\Occurrences;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -80,5 +81,29 @@ class Section extends Model
         }
 
         return ($content['free'] ?? false) === true ? 'Gratuito' : null;
+    }
+
+    /**
+     * El horario que se publica de una ficha de clase: el escrito a mano y, si está
+     * vacío, el que se arma con las fechas del calendario.
+     *
+     * @param  array<string, mixed>  $content
+     */
+    public static function publishedSchedule(array $content): ?string
+    {
+        return filled($content['schedule'] ?? null)
+            ? trim((string) $content['schedule'])
+            : Occurrences::schedule($content['occurrences'] ?? []);
+    }
+
+    /** La dirección de la sección dentro del sitio, con su ancla si la tiene. */
+    public function publicPath(): string
+    {
+        $slug = $this->page->slug ?? 'home';
+        $anchor = $this->content['anchor'] ?? null;
+
+        // Sin barra antes del #, como el resto del sitio: con ella la redirección se
+        // come el fragmento (está explicado en el README).
+        return ($slug === 'home' ? '/' : '/'.$slug).(filled($anchor) ? '#'.$anchor : '');
     }
 }

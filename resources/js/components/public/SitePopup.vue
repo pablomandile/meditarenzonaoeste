@@ -1,17 +1,29 @@
 <script setup lang="ts">
-import { img, isInternal, type EventData } from '@/lib/site';
+import { img, isInternal } from '@/lib/site';
 import { Link } from '@inertiajs/vue3';
 import { Calendar, X } from 'lucide-vue-next';
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
+
+/** Un evento o la ficha de una clase, curso o retiro. Lo arma App\Support\PopupContent. */
+export type PopupItem = {
+    id: number;
+    title: string;
+    date_label: string | null;
+    image_path: string | null;
+    image_url: string | null;
+    cta_label: string | null;
+    cta_url: string | null;
+};
 
 export type PopupData = {
     /** Cambia en cada guardado: a quien cerró el anterior, el nuevo le vuelve a salir. */
     version: string;
     mode: 'once' | 'until_dismissed';
-    kind: 'image' | 'event';
+    kind: 'image' | 'event' | 'class';
     text: string | null;
     image_path: string | null;
-    event: EventData | null;
+    /** null con kind 'image'. */
+    item: PopupItem | null;
 };
 
 const props = defineProps<{ popup: PopupData }>();
@@ -77,11 +89,11 @@ onUnmounted(() => {
     document.body.style.overflow = '';
 });
 
-const event = computed(() => (props.popup.kind === 'event' ? props.popup.event : null));
-const image = computed(() => img(event.value ? event.value.image_path : props.popup.image_path));
+const item = computed(() => props.popup.item);
+const image = computed(() => img(item.value ? item.value.image_path : props.popup.image_path));
 
 /** Igual que EventCard: la imagen sigue a su propio enlace, y si no tiene, al del botón. */
-const imageTarget = computed(() => (event.value ? event.value.image_url || event.value.cta_url : null));
+const imageTarget = computed(() => (item.value ? item.value.image_url || item.value.cta_url : null));
 const imageWrapper = computed(() => (!imageTarget.value ? 'div' : isInternal(imageTarget.value) ? Link : 'a'));
 const imageAttrs = computed(() => {
     if (!imageTarget.value) return {};
@@ -102,7 +114,7 @@ const imageAttrs = computed(() => {
                 class="fixed inset-0 z-[60] flex items-center justify-center bg-black/50 px-4 py-6"
                 role="dialog"
                 aria-modal="true"
-                :aria-label="event?.title ?? 'Aviso'"
+                :aria-label="item?.title ?? 'Aviso'"
                 @click.self="close"
             >
                 <div class="relative flex max-h-full w-full max-w-md flex-col overflow-hidden rounded-2xl bg-white shadow-2xl">
@@ -118,37 +130,37 @@ const imageAttrs = computed(() => {
 
                     <div class="overflow-y-auto overscroll-contain">
                         <component :is="imageWrapper" v-if="image" v-bind="imageAttrs" class="block bg-brand-light" @click="imageTarget && close()">
-                            <img :src="image" :alt="event?.title ?? ''" class="mx-auto max-h-[50dvh] w-full object-contain" />
+                            <img :src="image" :alt="item?.title ?? ''" class="mx-auto max-h-[50dvh] w-full object-contain" />
                         </component>
 
-                        <div v-if="popup.text || event" class="px-5 py-5" :class="{ 'pr-14': !image }">
+                        <div v-if="popup.text || item" class="px-5 py-5" :class="{ 'pr-14': !image }">
                             <p v-if="popup.text" class="whitespace-pre-line text-[15px] leading-relaxed text-brand-body">{{ popup.text }}</p>
 
-                            <template v-if="event">
+                            <template v-if="item">
                                 <h2 class="font-heading text-xl font-semibold leading-snug text-brand-ink" :class="{ 'mt-4': popup.text }">
-                                    {{ event.title }}
+                                    {{ item.title }}
                                 </h2>
-                                <p v-if="event.date_label" class="mt-2 flex items-center gap-2 text-sm text-brand-muted">
-                                    <Calendar class="h-4 w-4 shrink-0 text-brand-orange" />
-                                    {{ event.date_label }}
+                                <p v-if="item.date_label" class="mt-2 flex items-start gap-2 text-sm text-brand-muted">
+                                    <Calendar class="mt-0.5 h-4 w-4 shrink-0 text-brand-orange" />
+                                    {{ item.date_label }}
                                 </p>
-                                <template v-if="event.cta_label && event.cta_url">
+                                <template v-if="item.cta_label && item.cta_url">
                                     <Link
-                                        v-if="isInternal(event.cta_url)"
-                                        :href="event.cta_url"
+                                        v-if="isInternal(item.cta_url)"
+                                        :href="item.cta_url"
                                         class="mt-4 inline-block rounded-full bg-brand-sky px-6 py-2.5 text-sm font-medium uppercase tracking-wide text-white transition hover:bg-brand-sky-dark"
                                         @click="close"
                                     >
-                                        {{ event.cta_label }}
+                                        {{ item.cta_label }}
                                     </Link>
                                     <a
                                         v-else
-                                        :href="event.cta_url"
+                                        :href="item.cta_url"
                                         target="_blank"
                                         rel="noopener"
                                         class="mt-4 inline-block rounded-full bg-brand-sky px-6 py-2.5 text-sm font-medium uppercase tracking-wide text-white transition hover:bg-brand-sky-dark"
                                     >
-                                        {{ event.cta_label }}
+                                        {{ item.cta_label }}
                                     </a>
                                 </template>
                             </template>
